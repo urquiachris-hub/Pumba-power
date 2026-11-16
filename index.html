@@ -78,6 +78,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .ex span{color:var(--muted);font-size:.86rem}
 .ex .dose{font-weight:600;color:var(--plum);white-space:nowrap;font-size:.88rem;text-align:right}
 .see{background:var(--soft);border:0;border-radius:10px;font-size:.78rem;padding:4px 9px;margin-top:6px;color:var(--plum);font-weight:600}
+.go{background:var(--plum);color:var(--bg);border:0;border-radius:10px;font-size:.78rem;padding:5px 10px;margin-top:6px;font-weight:600}
+
+/* Timer et coach vocal */
+.tm{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.tm.on{display:flex}
+.tmc{position:relative;background:var(--surface);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.tmc h3{font-size:1.25rem;padding:0 30px}
+.tmc .lab{color:var(--muted);font-size:.92rem;margin:6px 0 0;min-height:1.4em}
+.tnum{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:5rem;font-weight:800;color:var(--plum);margin:8px 0;line-height:1;font-variant-numeric:tabular-nums}
+.tap{width:150px;height:150px;border-radius:50%;border:0;background:var(--sun);color:#2E2340;font-size:3rem;font-weight:800;margin:6px auto 4px;display:block}
+.tmc .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tmc .row:empty{display:none}
+.tmc .row button{border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:600;font-size:.9rem}
+.tmc .row button[aria-pressed="true"]{border-color:var(--plum)}
+.tmc .row button.pri{background:var(--plum);color:var(--bg);border-color:var(--plum)}
+.tmc .x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:1.3rem;color:var(--muted);padding:6px}
 
 /* Exercices */
 .intro{color:var(--muted);font-size:.92rem;margin:-4px 0 16px}
@@ -273,27 +289,41 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
   <button data-t="food"><span>🥗</span>Assiette</button>
   <button data-t="badges"><span>🏆</span>Trophées</button>
 </nav>
+<div class="tm" id="tm" role="dialog" aria-modal="true" aria-labelledby="tmName">
+  <div class="tmc">
+    <button class="x" id="tmX" aria-label="Fermer">✕</button>
+    <h3 id="tmName"></h3>
+    <p class="lab" id="tmLab"></p>
+    <div class="tnum" id="tmNum" aria-live="polite">0</div>
+    <button class="tap" id="tmTap" hidden>+1</button>
+    <div class="row" id="tmTempo"></div>
+    <div class="row">
+      <button id="tmPause">Pause</button>
+      <button id="tmVoice" aria-pressed="true">🔊 Voix</button>
+      <button class="pri" id="tmStop">Terminer</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const KEY='mission-laura-v1';
 const LOVE=[
-  'Bonjour ma beauté ☀️ Chaque séance est un pas de plus, tu peux être fière de toi.',
-  'Pumba, on va y arriver ensemble. Toi et moi, une séance après l’autre.',
-  'Tu es belle. Aujourd’hui, demain, et tous les jours entre les deux.',
+  'Bonjour ma beauté ☀️ Je te souhaite une bonne journée.',
+  'Coucou Pumba, je pense à toi.',
+  'Tu es belle.',
   'Ma beauté, n’oublie pas que je te trouve déjà magnifique exactement comme tu es.',
-  'Une planche de plus = un câlin de plus. Je tiens les comptes 😘',
-  'Hakuna Matata, Pumba ! Pas de pression, juste toi et ton souffle.',
-  'Si tu es en mammouth aujourd’hui, je ne dis rien… mais tu peux être fière de toi quand même 🦣',
-  'En mode cochon ? Parfait, c’est ton super-pouvoir du quotidien, ma beauté 🐷',
+  'Quel courage 😘',
+  'Hakuna Matata, Pumba !',
+  'Si tu es en mammouth aujourd’hui, prends soin de toi.',
+  'En mode cochon ? Parfait, c’est ton super-pouvoir de tous les jours, ma beauté 🐷',
   'Pense à moi pendant ton gainage… et souris, ça aide à tenir 😉',
-  'Tu es plus forte que tu ne le crois, ma beauté.',
-  'On avance ensemble, Pumba. Je suis ton premier supporter.',
+  'Tu es plus forte que tu ne le crois. Je suis ton premier fan.',
   'Tu es belle, et tu ne le sais pas assez. Alors je te le redis.',
-  'Chaque petit effort compte, et chacun mérite que tu sois fière de toi.',
-  'Ce soir, raconte-moi ta séance. Je veux tout savoir, ma beauté.',
-  'Douceur plaisir autorisée aujourd’hui : c’est moi qui l’ai décidé 🍫',
-  'Pumba, tu n’es pas seule dans cette mission. On y va ensemble, main dans la main.'
+  'Chaque petit effort compte, courage.',
+  'Bisous.',
+  'Envie d’un câlin ? Je pense à toi.',
+  'J’ai de la chance d’être avec toi, je me sens privilégié.'
 ];
 let S={log:[],defis:Array(8).fill(false)};
 try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.log))S={log:p.log,defis:Array.isArray(p.defis)?p.defis:Array(8).fill(false)};}}catch(e){}
@@ -392,10 +422,10 @@ function renderHeader(){
 }
 function renderSession(){
   const box=document.getElementById('sessionBox');
-  const done=S.log.find(l=>l.d===today());
-  if(done){
-    const m={chick:'Mon poussin ! Séance et bonus validés, tu es incroyable. Tu peux être super fière de toi. Christophe ❤️',pig:'Bravo ma beauté ! Séance validée en mode cochon, comme une championne. On y va ensemble. Christophe ❤️',camel:'Séance douce validée, Pumba. Même en chameau tu avances, sois fière de toi. Christophe ❤️',mammoth:'Mode mammouth respecté : je ne dis rien… juste que je pense à toi. Christophe ❤️'};m.sun=m.pig;m.cloud=m.camel;m.rain=m.mammoth;
-    box.innerHTML='<div class="session done"><div class="big">'+({chick:'🐥',pig:'🐷',camel:'🐪',mammoth:'🦣',sun:'🐷',cloud:'🐪',rain:'🦣'}[done.w])+'</div><h2>C’est fait pour aujourd’hui</h2><p class="sub" style="margin-top:8px">'+m[done.w]+'</p></div>';
+  const todays=S.log.filter(l=>l.d===today());const done=todays[todays.length-1];
+  if(done&&!weather){
+    const m={chick:'Séance et bonus validés, bravo ma chérie, tu peux être fière de toi. Christophe ❤️',pig:'Bravo ma beauté, séance validée, une vraie battante. Christophe ❤️',camel:'Séance douce validée, bravo Pumba, tu peux être fière de toi. Christophe ❤️',mammoth:'Tu as bien raison de t’écouter, je pense à toi. Christophe ❤️'};m.sun=m.pig;m.cloud=m.camel;m.rain=m.mammoth;
+    box.innerHTML='<div class="session done"><div class="big">'+({chick:'🐥',pig:'🐷',camel:'🐪',mammoth:'🦣',sun:'🐷',cloud:'🐪',rain:'🦣'}[done.w])+'</div><h2>'+(todays.length>1?todays.length+' séances aujourd’hui !':'Séance du jour validée')+'</h2><p class="sub" style="margin-top:8px">'+m[done.w]+'</p><p class="sub" style="margin-top:10px">Envie d’une autre séance ? Choisis ton animal juste au-dessus.</p></div>';
     return;
   }
   if(!weather){box.innerHTML='<div class="hint">Choisis ton animal : la séance s’adapte à ta forme du jour. Même un jour mammouth compte dans ta mission.</div>';return}
@@ -404,18 +434,21 @@ function renderSession(){
   else if(weather==='pig'){list=SESSIONS[p];title='Séance cochon';sub=ROUNDS[p]+', 30 s de repos entre les exercices';extra=CARDIO[p];}
   else if(weather==='camel'){list=SOFT;title='Séance chameau';sub='1 tour, tout en douceur';extra='Si la douleur monte, passe en mode mammouth.';}
   else{list=REST;title='Pause mammouth';sub='On ne te parle pas. Juste 5 à 10 minutes pour toi';extra='Chaleur, silence, et une tisane gingembre si tu aimes.';}
+  CUR=list;
   let h='<div class="session"><h2>'+title+'</h2><p class="sub">'+sub+'</p>';
-  list.forEach((e,i)=>{h+='<div class="ex"><input type="checkbox" id="e'+i+'"><label for="e'+i+'"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+'</span></label><span class="dose">'+esc(e[2])+(guideFor(e[0])?'<br><button class="see" data-g="'+guideFor(e[0])+'">Voir</button>':'')+'</span></div>'});
-  h+='<div class="hint">'+extra+'</div><button class="cta" id="validate" disabled>Valider ma séance (+'+XPW[weather]+' XP)</button></div>';
+  list.forEach((e,i)=>{h+='<div class="ex"><input type="checkbox" id="e'+i+'"><label for="e'+i+'"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+'</span></label><span class="dose">'+esc(e[2])+(parseDose(e[2])?'<br><button class="go" data-i="'+i+'">▶ Lancer</button>':'')+(guideFor(e[0])?'<br><button class="see" data-g="'+guideFor(e[0])+'">Voir</button>':'')+'</span></div>'});
+  h+='<div class="hint">'+extra+'<br>Astuce : touche ▶ Lancer pour le chrono ou le coach vocal qui compte avec toi.</div><button class="cta" id="validate" disabled>Valider ma séance (+'+XPW[weather]+' XP)</button></div>';
   box.innerHTML=h;
   box.querySelectorAll('.see').forEach(b=>b.addEventListener('click',()=>openGuide(b.dataset.g)));
+  box.querySelectorAll('.go').forEach(b=>b.addEventListener('click',()=>startTimer(CUR[+b.dataset.i],+b.dataset.i)));
   const boxes=[...box.querySelectorAll('.ex input')],btn=document.getElementById('validate');
   boxes.forEach(b=>b.addEventListener('change',()=>{btn.disabled=!boxes.some(x=>x.checked)}));
   btn.addEventListener('click',()=>{
     const before=BADGES.filter(b=>b[3](S)).length;
-    S.log.push({d:today(),w:weather});save();
+    const gain=XPW[weather];S.log.push({d:today(),w:weather});save();
+    weather=null;document.querySelectorAll('.wbtn').forEach(x=>x.setAttribute('aria-pressed','false'));
     const after=BADGES.filter(b=>b[3](S));
-    toast(after.length>before?'Nouveau trophée : '+after[after.length-1][1]+' '+after[after.length-1][0]:'Bravo ma beauté ! +'+XPW[weather]+' XP');
+    toast(after.length>before?'Nouveau trophée : '+after[after.length-1][1]+' '+after[after.length-1][0]:'Bravo ma beauté ! +'+gain+' XP');
     renderAll();
   });
 }
@@ -462,6 +495,92 @@ function guideFor(name){const r=RULES.find(r=>name.indexOf(r[0])>-1);return r?r[
 function renderGuide(){document.getElementById('exList').innerHTML=GUIDE.map(g=>'<details class="exo" id="g-'+g.id+'"><summary>'+g.n+'</summary><div class="body">'+g.f+'<p><b>Position :</b> '+g.pos+'</p><p><b>Le mouvement :</b> '+g.mv+'</p><p><b>À éviter :</b> '+g.err+'</p><p><b>Pour te corriger :</b> '+g.tip+'</p><a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(g.q)+'" target="_blank" rel="noopener">▶ Voir des vidéos de démonstration</a></div></details>').join('')}
 function openGuide(id){document.querySelector('nav button[data-t="exos"]').click();const d=document.getElementById('g-'+id);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),50)}}
 renderGuide();
+
+/* ===== Timer et coach vocal ===== */
+let CUR=[];
+const T={paused:false,iv:null,voice:true,tempo:3};
+let job=null;
+const $=id=>document.getElementById(id);
+function parseDose(d){
+  const side=/par côté/.test(d);
+  if(/max/.test(d))return{type:'up'};
+  let m=d.match(/(\d+)\s*min/);if(m)return{type:'time',sec:+m[1]*60,side};
+  m=d.match(/(\d+)\s*s\b/);if(m)return{type:'time',sec:+m[1],side};
+  m=d.match(/(\d+)/);if(m&&/(fois|par côté)/.test(d))return{type:'reps',n:+m[1],side:side&&!/\+/.test(d)};
+  return null;
+}
+function say(t){if(!T.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+let AC;
+function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.25));o.start();o.stop(AC.currentTime+(d||.25))}catch(e){}}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function fmt(s){return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s)}
+function tick(fn){clearInterval(T.iv);T.iv=setInterval(()=>{if(!T.paused)fn()},1000)}
+function closeTm(){clearInterval(T.iv);$('tm').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+function sideLab(){return job.cfg.side?(job.side===1?'Premier côté':'Deuxième côté'):''}
+function startTimer(ex,idx){
+  const cfg=parseDose(ex[2]);if(!cfg)return;
+  job={ex,idx,cfg,side:1,phase:'work',val:0};
+  $('tmName').textContent=ex[0];
+  T.paused=false;$('tmPause').textContent='Pause';
+  $('tmVoice').setAttribute('aria-pressed',String(T.voice));
+  $('tm').classList.add('on');
+  beep(660,.08);
+  runWork(false);
+}
+function renderTempo(){
+  const el=$('tmTempo');
+  if(job.phase==='work'&&job.cfg.type==='reps'){
+    el.innerHTML=[['Lent',4],['Normal',3],['Rapide',2],['Je compte moi-même',0]].map(x=>'<button data-t="'+x[1]+'" aria-pressed="'+(T.tempo===x[1])+'">'+x[0]+'</button>').join('');
+    el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{T.tempo=+b.dataset.t;runWork(true)}));
+  } else el.innerHTML='';
+}
+function runWork(keep){
+  job.phase='work';const c=job.cfg;
+  $('tmStop').textContent='Terminer';$('tmTap').hidden=true;renderTempo();clearInterval(T.iv);
+  const go=c.side&&job.side===2?'Deuxième côté, c’est parti':'C’est parti';
+  if(c.type==='time'){
+    job.val=c.sec;$('tmLab').textContent=sideLab()||'Respire calmement, tiens la position';$('tmNum').textContent=fmt(job.val);say(go);
+    tick(()=>{job.val--;$('tmNum').textContent=fmt(job.val);if(job.val<=3&&job.val>0){say(String(job.val));beep(660,.08)}if(job.val<=0)endWork()});
+  } else if(c.type==='up'){
+    job.val=0;$('tmLab').textContent='Tiens le plus longtemps possible, puis touche Terminer';$('tmNum').textContent='0';say('C’est parti, tiens bon');
+    tick(()=>{job.val++;$('tmNum').textContent=fmt(job.val);if(job.val%10===0)say(job.val+' secondes')});
+  } else {
+    if(!keep)job.val=0;
+    $('tmLab').textContent=(sideLab()?sideLab()+', ':'')+'objectif '+c.n+' répétitions';
+    $('tmNum').textContent=job.val;
+    if(T.tempo===0){
+      $('tmTap').hidden=false;
+      $('tmTap').onclick=()=>{if(T.paused)return;job.val++;$('tmNum').textContent=job.val;beep(880,.05);if(job.val>=c.n)endWork()};
+    } else {
+      if(!keep)say(go);
+      let t=0;
+      T.iv=setInterval(()=>{if(T.paused)return;t++;if(t%T.tempo===0){job.val++;$('tmNum').textContent=job.val;say(String(job.val));if(job.val>=c.n)endWork()}},1000);
+    }
+  }
+}
+function endWork(){
+  clearInterval(T.iv);
+  if(job.cfg.side&&job.side===1){
+    job.side=2;job.phase='switch';beep(990,.3);buzz(200);say('Changement de côté');
+    $('tmLab').textContent='Changement de côté';$('tmTap').hidden=true;$('tmTempo').innerHTML='';
+    let w=5;$('tmNum').textContent=w;
+    tick(()=>{w--;$('tmNum').textContent=w;if(w<=0){clearInterval(T.iv);runWork(false)}});
+    return;
+  }
+  beep(990,.4);buzz([200,100,200]);say('Terminé ! Bravo');
+  const cb=$('e'+job.idx);if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}
+  startRest();
+}
+function startRest(){
+  job.phase='rest';job.val=30;$('tmTap').hidden=true;$('tmTempo').innerHTML='';
+  $('tmLab').textContent='Bravo ! Repos avant l’exercice suivant';$('tmNum').textContent=job.val;$('tmStop').textContent='Passer le repos';
+  tick(()=>{job.val--;$('tmNum').textContent=job.val;if(job.val===3)say('Prépare-toi');if(job.val<=0){beep(880,.2);buzz(150);closeTm()}});
+}
+$('tmPause').addEventListener('click',()=>{T.paused=!T.paused;$('tmPause').textContent=T.paused?'Reprendre':'Pause';if(T.paused)try{speechSynthesis.cancel()}catch(e){}});
+$('tmVoice').addEventListener('click',()=>{T.voice=!T.voice;$('tmVoice').setAttribute('aria-pressed',String(T.voice));$('tmVoice').textContent=T.voice?'🔊 Voix':'🔇 Muet';if(!T.voice)try{speechSynthesis.cancel()}catch(e){}});
+$('tmStop').addEventListener('click',()=>{if(!job)return;if(job.phase==='rest')closeTm();else{T.paused=false;$('tmPause').textContent='Pause';job.side=2;endWork()}});
+$('tmX').addEventListener('click',closeTm);
+
 function renderAll(){renderHeader();renderSession();renderDefis();renderBadges();}
 let loveI=Math.floor(Date.now()/86400000)%LOVE.length;
 function renderLove(){document.getElementById('loveTxt').textContent=LOVE[loveI]}
