@@ -155,8 +155,13 @@ details.exo[open] summary::after{content:"−"}
 .reset{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;margin-top:16px;padding:0}
 
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
-nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:.72rem;color:var(--muted);padding:4px 6px;border-radius:12px}
-nav button span{font-size:1.35rem;line-height:1.2}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:.66rem;color:var(--muted);padding:4px 3px;border-radius:12px;min-width:0}
+nav button span{font-size:1.25rem;line-height:1.2}
+.mobtheme{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px}
+.mobtheme b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:1.1rem}
+.chg{background:var(--soft);border:0;border-radius:10px;font-size:.8rem;padding:6px 10px;color:var(--plum);font-weight:600;white-space:nowrap}
+.blockt{font-size:.78rem;font-weight:700;color:var(--muted);margin:14px 0 2px}
+.exgrp{font-size:1.05rem;margin:18px 0 8px;color:var(--plum)}
 nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-weight:600}
 
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--plum);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
@@ -233,6 +238,13 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
     <div id="exList"></div>
   </section>
 
+  <!-- MOBILITÉ -->
+  <section class="tab" id="t-mob">
+    <h2 class="ask">Ta routine mobilité</h2>
+    <p class="intro">10 à 12 minutes par jour, tout en douceur. D’abord le bassin, puis un thème qui change chaque jour.</p>
+    <div id="mobBox"></div>
+  </section>
+
   <!-- ASSIETTE -->
   <section class="tab" id="t-food">
     <div class="card">
@@ -285,6 +297,7 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
 <nav aria-label="Navigation">
   <button data-t="today" aria-current="page"><span>🐷</span>Aujourd’hui</button>
   <button data-t="prog"><span>🗺️</span>Programme</button>
+  <button data-t="mob"><span>🧘</span>Mobilité</button>
   <button data-t="exos"><span>🎬</span>Exercices</button>
   <button data-t="food"><span>🥗</span>Assiette</button>
   <button data-t="badges"><span>🏆</span>Trophées</button>
@@ -325,8 +338,8 @@ const LOVE=[
   'Envie d’un câlin ? Je pense à toi.',
   'J’ai de la chance d’être avec toi, je me sens privilégié.'
 ];
-let S={log:[],defis:Array(8).fill(false)};
-try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.log))S={log:p.log,defis:Array.isArray(p.defis)?p.defis:Array(8).fill(false)};}}catch(e){}
+let S={log:[],defis:Array(8).fill(false),mob:[]};
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.log))S={log:p.log,defis:Array.isArray(p.defis)?p.defis:Array(8).fill(false),mob:Array.isArray(p.mob)?p.mob:[]};}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const XPW={chick:40,pig:30,camel:20,mammoth:10,sun:30,cloud:20,rain:10};
@@ -400,9 +413,11 @@ const BADGES=[
   ['🐷','Cochon vaillant','10 séances cochon',s=>s.log.filter(l=>l.w==='pig'||l.w==='sun').length>=10],
   ['🦣','Mammouth respecté','1 jour mammouth validé',s=>s.log.some(l=>l.w==='mammoth'||l.w==='rain')],
   ['🥗','Assiette pro','4 défis relevés',s=>s.defis.filter(Boolean).length>=4],
+  ['🧘','Souple comme Pumba','7 jours de mobilité',s=>(s.mob||[]).length>=7],
+  ['🌊','Bassin zen','21 jours de mobilité',s=>(s.mob||[]).length>=21],
 ];
 
-function xp(s){return s.log.reduce((a,l)=>a+(XPW[l.w]||0),0)+s.defis.filter(Boolean).length*25}
+function xp(s){return s.log.reduce((a,l)=>a+(XPW[l.w]||0),0)+s.defis.filter(Boolean).length*25+(s.mob||[]).length*10}
 function phase(s){const n=s.log.length;return n>=19?3:n>=7?2:1}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function esc(t){return t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -490,9 +505,26 @@ const GUIDE=[
  {id:'papillon',n:'Papillon allongé',f:FIG(H(38,60)+P('50,60 125,60')+P('62,60 82,32')+P('62,60 82,88')+P('125,60 155,24 182,60','acc')+P('125,60 155,96 182,60','acc'),true),pos:'Allongée sur le dos, plantes de pieds jointes.',mv:'Laisse les genoux s’ouvrir sur les côtés, sans forcer, et respire calmement dans le ventre.',err:'Pousser sur les genoux pour aller plus loin.',tip:'Des coussins sous chaque genou permettent de se relâcher complètement.',q:'papillon allongé yoga'},
  {id:'torsion',n:'Torsion douce',f:FIG(H(38,60)+P('50,60 125,60')+P('62,60 62,18')+P('62,60 62,102')+P('125,60 155,60 182,60','ghost')+P('125,60 150,92 182,84','acc')+A(168,66,168,84),true),pos:'Allongée sur le dos, bras en croix, genoux pliés.',mv:'Laisse doucement tomber les deux genoux d’un côté, tête tournée de l’autre. Respire, puis change de côté.',err:'Décoller les épaules du sol.',tip:'Glisse un coussin sous les genoux si la torsion tire trop.',q:'torsion allongée douce yoga'}
 ];
-const RULES=[['touches','touches'],['latéral','lateral'],['espiration','resp'],['transverse','transverse'],['Pont','pont'],['Dead bug','deadbug'],['lanche','planche'],['Chat','chat'],['Bird dog','birddog'],['Squat','squat'],['Mountain','mountain'],['enfant','enfant'],['Papillon','papillon'],['Torsion','torsion']];
+const MOBGUIDE=[
+ {id:'respbassin',n:'Respiration du bassin',f:'',pos:'Allongée sur le dos, un coussin sous les genoux, mains posées sur le bas du ventre.',mv:'Inspire lentement par le nez en laissant le ventre et le bas du bassin se gonfler, comme si tout s’ouvrait vers le bas. Expire longuement par la bouche sans rien serrer.',err:'Serrer les fesses ou rentrer le ventre à l’inspiration.',tip:'À l’inspiration, imagine que le bas de ton bassin s’élargit et se relâche, comme une fleur qui s’ouvre.',q:'respiration diaphragmatique relâchement plancher pelvien'},
+ {id:'bascule',n:'Bascules du bassin',f:'',pos:'Allongée sur le dos, genoux pliés, pieds à plat.',mv:'Plaque doucement le bas du dos au sol en expirant, puis laisse-le se creuser un peu en inspirant. Tout petit mouvement, lent, comme un bercement.',err:'Pousser avec les pieds ou décoller les fesses.',tip:'Garde le mouvement petit et fluide, c’est le bassin qui roule, rien d’autre.',q:'bascule du bassin allongée rétroversion antéversion'},
+ {id:'genouxpoitrine',n:'Genoux-poitrine bercés',f:'',pos:'Allongée sur le dos, ramène les deux genoux vers la poitrine, mains sur les genoux.',mv:'Berce-toi doucement de droite à gauche, puis fais de petits cercles avec les genoux. Le bas du dos se masse contre le sol.',err:'Tirer fort sur les genoux.',tip:'Si ça tire dans le ventre, écarte un peu les genoux.',q:'genoux poitrine bercement bas du dos'},
+ {id:'rotq',n:'Cercles de hanche à quatre pattes',f:'',pos:'À quatre pattes, mains sous les épaules, genoux sous les hanches.',mv:'Lève un genou de quelques centimètres et dessine de grands cercles avec, lentement, dans un sens puis dans l’autre.',err:'Le dos qui se creuse ou le bassin qui bascule.',tip:'Rentre doucement le nombril pour garder le dos stable.',q:'cercles de hanche quatre pattes mobilité'},
+ {id:'h9090',n:'Bascules 90/90',f:'',pos:'Assise au sol, les deux genoux pliés à 90° et couchés du même côté, mains au sol derrière toi.',mv:'Fais basculer les deux genoux de l’autre côté, comme des essuie-glaces, en gardant les pieds au sol.',err:'Forcer pour poser les genoux au sol.',tip:'Mets un coussin sous les fesses si c’est difficile au début.',q:'90 90 hip switch mobilité hanche'},
+ {id:'fentebasse',n:'Fente basse',f:'',pos:'Un genou au sol (sur un coussin), l’autre pied devant, genou au-dessus de la cheville.',mv:'Avance doucement le bassin vers l’avant, buste droit, jusqu’à sentir un étirement à l’avant de la hanche du genou posé.',err:'Cambrer le bas du dos.',tip:'Serre légèrement la fesse du côté du genou au sol : l’étirement arrive tout de suite.',q:'étirement psoas fente basse genou au sol'},
+ {id:'happybaby',n:'Bébé heureux',f:'',pos:'Allongée sur le dos, genoux pliés vers les aisselles, mains sur l’extérieur des pieds ou derrière les genoux.',mv:'Laisse les genoux descendre doucement vers le sol de chaque côté, et berce-toi légèrement.',err:'Décoller la tête ou le bas du dos.',tip:'Mains derrière les genoux si les pieds sont trop loin, c’est tout aussi efficace.',q:'posture bébé heureux yoga'},
+ {id:'jambesmur',n:'Jambes au mur',f:'',pos:'Allongée, les fesses près d’un mur, les jambes tendues contre le mur.',mv:'Reste immobile, bras relâchés, et respire calmement dans le ventre.',err:'Avoir les fesses trop loin du mur.',tip:'Laisse les jambes s’ouvrir un peu en papillon contre le mur pour ouvrir le bassin.',q:'jambes au mur relaxation yoga'},
+ {id:'filaiguille',n:'Fil de l’aiguille',f:'',pos:'À quatre pattes.',mv:'Glisse un bras sous ton corps, paume vers le ciel, jusqu’à poser l’épaule et la tempe au sol. Respire, puis change de côté.',err:'Poser tout le poids sur la nuque.',tip:'Recule un peu les fesses vers les talons pour être plus à l’aise.',q:'fil de l aiguille étirement dos yoga'},
+ {id:'livreouvert',n:'Livre ouvert',f:'',pos:'Couchée sur le côté, genoux pliés l’un sur l’autre, bras tendus devant toi.',mv:'Ouvre le bras du dessus vers l’arrière comme une page qui tourne, en suivant la main du regard. Reviens doucement.',err:'Laisser les genoux se séparer.',tip:'Expire en ouvrant, c’est là que tu gagnes en amplitude.',q:'open book étirement thoracique'},
+ {id:'piriforme',n:'Étirement du fessier en 4',f:'',pos:'Allongée sur le dos, genoux pliés. Pose la cheville droite sur le genou gauche.',mv:'Ramène doucement la jambe gauche vers toi en tenant derrière la cuisse : ça étire le fessier droit. Change de côté.',err:'Tirer sur la nuque ou forcer.',tip:'Pousse doucement le genou droit vers l’extérieur pour sentir l’étirement plus profond.',q:'étirement piriforme allongé figure 4'},
+ {id:'essuie',n:'Essuie-glaces',f:'',pos:'Allongée sur le dos, genoux pliés, pieds écartés plus larges que le bassin.',mv:'Laisse tomber les deux genoux d’un côté, puis de l’autre, tranquillement.',err:'Aller trop vite.',tip:'Le mouvement doit rester détendu, comme un balancier.',q:'essuie glace genoux mobilité hanche allongé'},
+ {id:'squatprofond',n:'Squat profond soutenu',f:'',pos:'Debout, pieds un peu plus écartés que les épaules, mains tenant un meuble stable ou un encadrement de porte.',mv:'Descends doucement les fesses vers le sol en te tenant, reste en bas en respirant, puis remonte.',err:'Lâcher le soutien ou laisser les genoux rentrer.',tip:'Un livre ou un coussin sous les talons rend la position beaucoup plus confortable.',q:'squat profond assisté mobilité hanche'},
+ {id:'ischios',n:'Étirement arrière des cuisses',f:'',pos:'Allongée sur le dos, une jambe levée, une ceinture ou une écharpe autour du pied.',mv:'Tends doucement la jambe vers le plafond en tenant la ceinture, sans forcer. Change de côté.',err:'Tirer jusqu’à trembler ou décoller les fesses.',tip:'Garde le genou très légèrement fléchi si ça tire trop.',q:'étirement ischio jambiers allongé sangle'}
+];
+const RULES=[['Respiration du bassin','respbassin'],['Bascules du bassin','bascule'],['Genoux-poitrine','genouxpoitrine'],['Cercles de hanche','rotq'],['90/90','h9090'],['Fente basse','fentebasse'],['Bébé heureux','happybaby'],['Jambes au mur','jambesmur'],['Fil de l','filaiguille'],['Livre ouvert','livreouvert'],['fessier en 4','piriforme'],['Essuie-glaces','essuie'],['Squat profond','squatprofond'],['arrière des cuisses','ischios'],['touches','touches'],['latéral','lateral'],['espiration','resp'],['transverse','transverse'],['Pont','pont'],['Dead bug','deadbug'],['lanche','planche'],['Chat','chat'],['Bird dog','birddog'],['Squat','squat'],['Mountain','mountain'],['enfant','enfant'],['Papillon','papillon'],['Torsion','torsion']];
 function guideFor(name){const r=RULES.find(r=>name.indexOf(r[0])>-1);return r?r[1]:''}
-function renderGuide(){document.getElementById('exList').innerHTML=GUIDE.map(g=>'<details class="exo" id="g-'+g.id+'"><summary>'+g.n+'</summary><div class="body">'+g.f+'<p><b>Position :</b> '+g.pos+'</p><p><b>Le mouvement :</b> '+g.mv+'</p><p><b>À éviter :</b> '+g.err+'</p><p><b>Pour te corriger :</b> '+g.tip+'</p><a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(g.q)+'" target="_blank" rel="noopener">▶ Voir des vidéos de démonstration</a></div></details>').join('')}
+function fiche(g){return '<details class="exo" id="g-'+g.id+'"><summary>'+g.n+'</summary><div class="body">'+g.f+'<p><b>Position :</b> '+g.pos+'</p><p><b>Le mouvement :</b> '+g.mv+'</p><p><b>À éviter :</b> '+g.err+'</p><p><b>Pour te corriger :</b> '+g.tip+'</p><a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(g.q)+'" target="_blank" rel="noopener">▶ Voir des vidéos de démonstration</a></div></details>'}
+function renderGuide(){document.getElementById('exList').innerHTML='<h3 class="exgrp">Renforcement</h3>'+GUIDE.map(fiche).join('')+'<h3 class="exgrp">Mobilité</h3>'+MOBGUIDE.map(fiche).join('')}
 function openGuide(id){document.querySelector('nav button[data-t="exos"]').click();const d=document.getElementById('g-'+id);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),50)}}
 renderGuide();
 
@@ -517,9 +549,9 @@ function fmt(s){return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):S
 function tick(fn){clearInterval(T.iv);T.iv=setInterval(()=>{if(!T.paused)fn()},1000)}
 function closeTm(){clearInterval(T.iv);$('tm').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
 function sideLab(){return job.cfg.side?(job.side===1?'Premier côté':'Deuxième côté'):''}
-function startTimer(ex,idx){
+function startTimer(ex,idx,pref){
   const cfg=parseDose(ex[2]);if(!cfg)return;
-  job={ex,idx,cfg,side:1,phase:'work',val:0};
+  job={ex,idx,cfg,side:1,phase:'work',val:0,pref:pref||'e'};
   $('tmName').textContent=ex[0];
   T.paused=false;$('tmPause').textContent='Pause';
   $('tmVoice').setAttribute('aria-pressed',String(T.voice));
@@ -568,7 +600,7 @@ function endWork(){
     return;
   }
   beep(990,.4);buzz([200,100,200]);say('Terminé ! Bravo');
-  const cb=$('e'+job.idx);if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}
+  const cb=$(job.pref+job.idx);if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}
   startRest();
 }
 function startRest(){
@@ -581,7 +613,65 @@ $('tmVoice').addEventListener('click',()=>{T.voice=!T.voice;$('tmVoice').setAttr
 $('tmStop').addEventListener('click',()=>{if(!job)return;if(job.phase==='rest')closeTm();else{T.paused=false;$('tmPause').textContent='Pause';job.side=2;endWork()}});
 $('tmX').addEventListener('click',closeTm);
 
-function renderAll(){renderHeader();renderSession();renderDefis();renderBadges();}
+/* ===== Routine mobilité ===== */
+const SOCLE=[
+  ['Respiration du bassin','Allongée, coussin sous les genoux : à l’inspiration, le bas du ventre et le bassin s’ouvrent et se relâchent','2 min'],
+  ['Bascules du bassin','Allongée, genoux pliés : petit roulis du bassin, lent, au rythme du souffle','10 fois'],
+  ['Genoux-poitrine bercés','Genoux vers la poitrine, petits balancements et cercles','1 min'],
+];
+const THEMES=[
+ {n:'Hanches',e:'🦋',ex:[
+  ['Cercles de hanche à quatre pattes','De grands cercles lents avec le genou, dans les deux sens','8 par côté'],
+  ['Bascules 90/90','Assise, genoux pliés, ils basculent d’un côté à l’autre','10 fois'],
+  ['Fente basse','Genou au sol sur un coussin, le bassin avance doucement','30 s par côté'],
+  ['Papillon allongé','Plantes de pieds jointes, coussins sous les genoux','2 min']]},
+ {n:'Ouverture du bassin',e:'🌸',ex:[
+  ['Bébé heureux','Sur le dos, genoux vers les aisselles, on se berce','1 min'],
+  ['Pont fessier lent','Monte et descends vertèbre par vertèbre, sans forcer','8 fois'],
+  ['Posture de l’enfant','Genoux écartés, front sur un coussin, respire dans le dos','2 min'],
+  ['Jambes au mur','Fesses contre le mur, on ne bouge plus','3 min']]},
+ {n:'Dos et bassin',e:'🌊',ex:[
+  ['Chat-vache','Enroule et creuse le dos, au rythme du souffle','1 min'],
+  ['Fil de l’aiguille','Un bras glisse sous le corps, épaule au sol','30 s par côté'],
+  ['Torsion douce','Genoux qui tombent d’un côté, tête de l’autre','1 min par côté'],
+  ['Livre ouvert','Couchée sur le côté, le bras s’ouvre comme une page','8 par côté']]},
+ {n:'Fessiers et jambes',e:'🌿',ex:[
+  ['Étirement du fessier en 4','Cheville sur le genou opposé, on ramène doucement','30 s par côté'],
+  ['Essuie-glaces','Genoux pliés, ils tombent d’un côté puis de l’autre','10 fois'],
+  ['Squat profond soutenu','Tiens-toi à un meuble, descends et respire en bas','30 s'],
+  ['Étirement arrière des cuisses','Une écharpe autour du pied, jambe vers le plafond','30 s par côté']]}
+];
+let mobT=Math.floor(Date.now()/86400000)%THEMES.length;
+function renderMob(){
+  const box=document.getElementById('mobBox');if(!box)return;
+  const th=THEMES[mobT],list=SOCLE.concat(th.ex),doneToday=(S.mob||[]).includes(today());
+  let h='<div class="session"><div class="mobtheme"><b>'+th.e+' Thème du jour : '+th.n+'</b><button class="chg" id="mobChg">Changer</button></div>';
+  h+='<p class="sub">Ça doit rester agréable : on cherche à relâcher, pas à forcer. Si ça tire fort ou que ça fait mal, on lâche.</p>';
+  list.forEach((e,i)=>{
+    if(i===0)h+='<div class="blockt">Le socle, tous les jours : relâcher le bassin</div>';
+    if(i===SOCLE.length)h+='<div class="blockt">Le thème du jour</div>';
+    const g=guideFor(e[0]);
+    h+='<div class="ex"><input type="checkbox" id="mo'+i+'"><label for="mo'+i+'"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+'</span></label><span class="dose">'+esc(e[2])+(parseDose(e[2])?'<br><button class="go" data-i="'+i+'">▶ Lancer</button>':'')+(g?'<br><button class="see" data-g="'+g+'">Voir</button>':'')+'</span></div>';
+  });
+  h+='<div class="hint">'+(doneToday?'Routine du jour déjà faite ✓ Tu peux la refaire quand tu veux, ça fait toujours du bien.':'Astuce : fais-la le soir, avec une lumière douce et une bouillotte à côté.')+'</div>';
+  h+='<button class="cta" id="mobOk" disabled>'+(doneToday?'Valider à nouveau':'Valider ma routine (+10 XP)')+'</button></div>';
+  box.innerHTML=h;
+  document.getElementById('mobChg').onclick=()=>{mobT=(mobT+1)%THEMES.length;renderMob()};
+  box.querySelectorAll('.see').forEach(b=>b.addEventListener('click',()=>openGuide(b.dataset.g)));
+  box.querySelectorAll('.go').forEach(b=>b.addEventListener('click',()=>startTimer(list[+b.dataset.i],+b.dataset.i,'mo')));
+  const boxes=[...box.querySelectorAll('.ex input')],btn=document.getElementById('mobOk');
+  boxes.forEach(b=>b.addEventListener('change',()=>{btn.disabled=!boxes.some(x=>x.checked)}));
+  btn.addEventListener('click',()=>{
+    if(!S.mob)S.mob=[];
+    if(S.mob.includes(today())){toast('Encore un moment pour toi, Pumba 🧘');renderMob();return}
+    const before=BADGES.filter(b=>b[3](S)).length;
+    S.mob.push(today());save();
+    const after=BADGES.filter(b=>b[3](S));
+    toast(after.length>before?'Nouveau trophée : '+after[after.length-1][1]+' '+after[after.length-1][0]:'Mobilité faite, ma beauté ! +10 XP');
+    renderHeader();renderBadges();renderMob();
+  });
+}
+function renderAll(){renderHeader();renderSession();renderDefis();renderBadges();renderMob();}
 let loveI=Math.floor(Date.now()/86400000)%LOVE.length;
 function renderLove(){document.getElementById('loveTxt').textContent=LOVE[loveI]}
 document.getElementById('loveMore').addEventListener('click',()=>{loveI=(loveI+1)%LOVE.length;renderLove()});
@@ -594,7 +684,7 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));window.scrollTo(0,0);
 }));
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){S={log:[],defis:Array(8).fill(false)};save();renderAll();}});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){S={log:[],defis:Array(8).fill(false),mob:[]};save();renderAll();}});
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
 renderAll();
 </script>
