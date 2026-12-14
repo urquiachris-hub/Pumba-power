@@ -241,7 +241,7 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
   <section class="tab on" id="t-today">
     <div class="love" aria-live="polite">
       <p id="loveTxt"></p>
-      <div class="sign"><button id="loveMore">Un autre mot doux</button><span>Christophe ❤️</span></div>
+      <div class="sign"><button id="loveMore">Un autre mot doux</button><span>Ton Timon ❤️</span></div>
     </div>
     <h2 class="ask">T’es en mode quel animal aujourd’hui ?</h2>
     <div class="weather" role="group" aria-label="Ton animal du jour">
@@ -511,7 +511,7 @@ function renderSession(){
   const box=document.getElementById('sessionBox');
   const todays=S.log.filter(l=>l.d===today());const done=todays[todays.length-1];
   if(done&&!weather){
-    const m={chick:'Séance et bonus validés, bravo ma chérie, tu peux être fière de toi. Christophe ❤️',pig:'Bravo ma beauté, séance validée, une vraie battante. Christophe ❤️',camel:'Séance douce validée, bravo Pumba, tu peux être fière de toi. Christophe ❤️',mammoth:'Tu as bien raison de t’écouter, je pense à toi. Christophe ❤️'};m.sun=m.pig;m.cloud=m.camel;m.rain=m.mammoth;
+    const m={chick:'Séance et bonus validés, bravo ma chérie, tu peux être fière de toi. Ton Timon ❤️',pig:'Bravo ma beauté, séance validée, une vraie battante. Ton Timon ❤️',camel:'Séance douce validée, bravo Pumba, tu peux être fière de toi. Ton Timon ❤️',mammoth:'Tu as bien raison de t’écouter, je pense à toi. Ton Timon ❤️'};m.sun=m.pig;m.cloud=m.camel;m.rain=m.mammoth;
     box.innerHTML='<div class="session done"><div class="big">'+({chick:'🐥',pig:'🐷',camel:'🐪',mammoth:'🦣',sun:'🐷',cloud:'🐪',rain:'🦣'}[done.w])+'</div><h2>'+(todays.length>1?todays.length+' séances aujourd’hui !':'Séance du jour validée')+'</h2><p class="sub" style="margin-top:8px">'+m[done.w]+'</p><p class="sub" style="margin-top:10px">Envie d’une autre séance ? Choisis ton animal juste au-dessus.</p></div>';
     return;
   }
@@ -821,7 +821,7 @@ function gFinish(){
   $('gm').classList.add('end');
   $('gmFig').innerHTML='<div class="gmparty">🎉</div><div class="mobmeta"><span class="chip">'+GD.list.length+' exercices faits</span>'+(mobStreak()?'<span class="chip">🔥 '+mobStreak()+' jour'+(mobStreak()>1?'s':'')+' d’affilée</span>':'')+'</div>';
   gSet('gmLab','Routine terminée');gSet('gmName','Bravo ma beauté 🎉');
-  gSet('gmTip','Tu as pris ce moment pour toi, et ça compte. Christophe ❤️');
+  gSet('gmTip','Tu as pris ce moment pour toi, et ça compte. Ton Timon ❤️');
   gSet('gmNum',first?'+10 XP':'🧘');
   say('Bravo, routine terminée');
   if(after.length>before)toast('Nouveau trophée : '+after[after.length-1][1]+' '+after[after.length-1][0]);
