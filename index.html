@@ -223,6 +223,18 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--plum);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+#surprise{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#ff8fb1,#f0547f 70%,#d93a6a);overflow:hidden;cursor:pointer}
+#surprise.on{display:flex;animation:spIn .6s ease}
+#surprise .spc{position:relative;z-index:2;background:none;border:0;box-shadow:none;text-align:center;padding:28px 24px;max-width:340px}
+#surprise .spb{font-size:2.6rem;line-height:1.15;font-weight:800;color:#fff;text-shadow:0 3px 12px rgba(180,30,80,.45);margin:0 0 18px}
+#surprise .sps{font-size:1.4rem;color:#fff;font-weight:700;margin-top:10px}
+#surprise .spt{margin-top:34px;font-size:.9rem;color:#fff;opacity:.85}
+#surprise .sph{position:absolute;bottom:-40px;font-size:28px;animation:spUp linear infinite;z-index:1;opacity:.9}
+@keyframes spUp{to{transform:translateY(-115vh) rotate(25deg)}}
+@keyframes spIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes spBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+#surprise .spe{font-size:3.4rem;display:inline-block;animation:spBeat 1.2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -850,6 +862,22 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 document.getElementById('reset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){S={log:[],defis:Array(8).fill(false),mob:[]};save();renderAll();}});
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
 renderAll();
+</script>
+<div id="surprise" role="dialog" aria-label="Petit message"><div class="spc"><div class="spe">💌</div><p class="spb">Bonne journée ma chérie,<br>il me tarde vendredi</p><div class="sps">Ton Timon ❤️</div><div class="spt">Touche l’écran pour continuer</div></div></div>
+<script>
+(function(){
+  var K='pumba-surprise-2026-12-16';
+  var d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  var force=location.hash==='#surprise';
+  var seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  if(!force&&(seen||t<'2026-12-16'||t>'2026-12-17'))return;
+  var el=document.getElementById('surprise');
+  var e=['❤️','💕','💗','🐷','✨','💖'];
+  for(var i=0;i<22;i++){var h=document.createElement('span');h.className='sph';h.textContent=e[i%e.length];h.style.left=(Math.random()*96)+'%';h.style.fontSize=(18+Math.random()*22)+'px';h.style.animationDuration=(5+Math.random()*5)+'s';h.style.animationDelay=(-Math.random()*8)+'s';el.appendChild(h)}
+  el.classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+  el.addEventListener('click',function(){el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(function(){el.remove()},500);if(!force){try{localStorage.setItem(K,'1')}catch(e){}}});
+})();
 </script>
 </body>
 </html>
