@@ -534,12 +534,13 @@ function renderSession(){
   else if(weather==='camel'){list=SOFT;title='Séance chameau';sub='1 tour, tout en douceur';extra='Si la douleur monte, passe en mode mammouth.';}
   else{list=REST;title='Pause mammouth';sub='On ne te parle pas. Juste 5 à 10 minutes pour toi';extra='Chaleur, silence, et une tisane gingembre si tu aimes.';}
   CUR=list;
-  let h='<div class="session"><h2>'+title+'</h2><p class="sub">'+sub+'</p>';
+  let h='<div class="session"><h2>'+title+'</h2><p class="sub">'+sub+'</p><button class="cta big" id="runAll" style="margin:0 0 12px">▶ Lancer toute la séance</button>';
   list.forEach((e,i)=>{h+='<div class="ex"><input type="checkbox" id="e'+i+'"><label for="e'+i+'"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+'</span></label><span class="dose">'+esc(e[2])+(parseDose(e[2])?'<br><button class="go" data-i="'+i+'">▶ Lancer</button>':'')+(guideFor(e[0])?'<br><button class="see" data-g="'+guideFor(e[0])+'">Voir</button>':'')+'</span></div>'});
-  h+='<div class="hint">'+extra+'<br>Astuce : touche ▶ Lancer pour le chrono ou le coach vocal qui compte avec toi.</div><button class="cta" id="validate" disabled>Valider ma séance (+'+XPW[weather]+' XP)</button></div>';
+  h+='<div class="hint">'+extra+'<br>Astuce : « Lancer toute la séance » enchaîne tous les exercices et tous les tours, l’écran reste allumé. ▶ Lancer sert à faire un seul exercice.</div><button class="cta" id="validate" disabled>Valider ma séance (+'+XPW[weather]+' XP)</button></div>';
   box.innerHTML=h;
   box.querySelectorAll('.see').forEach(b=>b.addEventListener('click',()=>openGuide(b.dataset.g)));
   box.querySelectorAll('.go').forEach(b=>b.addEventListener('click',()=>startTimer(CUR[+b.dataset.i],+b.dataset.i)));
+  document.getElementById('runAll').addEventListener('click',()=>startSession(list,weather));
   const boxes=[...box.querySelectorAll('.ex input')],btn=document.getElementById('validate');
   boxes.forEach(b=>b.addEventListener('change',()=>{btn.disabled=!boxes.some(x=>x.checked)}));
   btn.addEventListener('click',()=>{
@@ -780,7 +781,7 @@ function gShow(i,lab){
 }
 function startGuided(){
   const th=THEMES[mobT];
-  GD={list:SOCLE.concat(th.ex),i:0,paused:false,iv:null,phase:'ready'};
+  GD={list:SOCLE.concat(th.ex),i:0,paused:false,iv:null,phase:'ready',mode:'mob'};wakeOn();$('gmDone').textContent='Terminer';
   $('gm').classList.remove('end');$('gm').classList.add('on');document.body.style.overflow='hidden';
   $('gmPause').textContent='⏸';$('gmVoice').textContent=T.voice?'🔊':'🔇';
   gShow(0,'Installe-toi, on commence par');
@@ -790,7 +791,7 @@ function startGuided(){
 function gWork(){
   const e=GD.list[GD.i],c=parseDose(e[2])||{type:'time',sec:30};
   GD.phase='work';GD.side=1;GD.cfg=c;
-  gShow(GD.i,'Exercice '+(GD.i+1));
+  gShow(GD.i,GD.mode==='sess'&&GD.rounds>1?'Tour '+GD.meta[GD.i].round+' sur '+GD.rounds:'Exercice '+(GD.i+1));
   $('gmBar').style.width=((GD.i+.5)/GD.list.length*100)+'%';
   beep(880,.12);buzz(80);
   gRun(true);
@@ -800,8 +801,11 @@ function gRun(first){
   if(c.side)gSet('gmSide',GD.side===1?'Premier côté':'Deuxième côté');
   if(first)say(GD.list[GD.i][0]);else say('Deuxième côté');
   if(c.type==='reps'){
-    GD.val=0;let t=0;gSet('gmNum','0 / '+c.n);
-    gTick(()=>{t++;if(t%REP_TEMPO===0){GD.val++;gSet('gmNum',GD.val+' / '+c.n);say(String(GD.val));if(GD.val>=c.n)gEndEx()}});
+    GD.val=0;let t=0;gSet('gmNum','0 / '+c.n);const tp=GD.tempo||REP_TEMPO;
+    gTick(()=>{t++;if(t%tp===0){GD.val++;gSet('gmNum',GD.val+' / '+c.n);say(String(GD.val));if(GD.val>=c.n)gEndEx()}});
+  } else if(c.type==='up'){
+    GD.val=0;gSet('gmNum','0');gSet('gmSide','Tiens le plus longtemps possible, puis touche ⏭');
+    gTick(()=>{GD.val++;gSet('gmNum',fmt(GD.val));if(GD.val%10===0)say(GD.val+' secondes')});
   } else {
     GD.val=c.type==='time'?c.sec:60;gSet('gmNum',fmt(GD.val));
     gTick(()=>{GD.val--;gSet('gmNum',fmt(Math.max(GD.val,0)));if(GD.val<=3&&GD.val>0)beep(660,.08);if(GD.val<=0)gEndEx()});
@@ -816,16 +820,29 @@ function gEndEx(){
     return;
   }
   beep(990,.3);buzz([150,80,150]);
+  if(GD.mode==='sess'){const cb=$('e'+GD.meta[GD.i].idx);if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}}
   if(GD.i>=GD.list.length-1){gFinish();return}
   GD.i++;GD.phase='next';
-  gShow(GD.i,'Exercice suivant');
-  say('Bravo. Exercice suivant : '+GD.list[GD.i][0]);
-  let w=NEXT_WAIT;gSet('gmNum',w);
-  gTick(()=>{w--;gSet('gmNum',w);if(w<=0)gWork()});
+  const newRound=GD.mode==='sess'&&GD.meta[GD.i].round!==GD.meta[GD.i-1].round;
+  gShow(GD.i,GD.mode==='sess'?(newRound?'Repos, puis tour '+GD.meta[GD.i].round+' sur '+GD.rounds:'Repos, ensuite'):'Exercice suivant');
+  say(newRound?'Bravo, tour terminé. Repos, puis tour '+GD.meta[GD.i].round+'. On commencera par : '+GD.list[GD.i][0]:'Bravo. Repos. Ensuite : '+GD.list[GD.i][0]);
+  let w=GD.wait||NEXT_WAIT;gSet('gmNum',w);
+  gTick(()=>{w--;gSet('gmNum',w);if(w===3)say('Prépare-toi');if(w<=0)gWork()});
 }
 function gFinish(){
   clearInterval(GD.iv);GD.phase='end';
   $('gmBar').style.width='100%';gSet('gmStep',GD.list.length+' / '+GD.list.length);
+  if(GD.mode==='sess'){
+    $('gm').classList.add('end');
+    $('gmFig').innerHTML='<div class="gmparty">🎉</div><div class="mobmeta"><span class="chip">'+GD.rounds+' tour'+(GD.rounds>1?'s':'')+' fait'+(GD.rounds>1?'s':'')+'</span><span class="chip">'+GD.list.length+' exercices</span></div>';
+    gSet('gmLab','Séance terminée');gSet('gmName','Séance terminée 🎉');
+    const fin={chick:'Séance et bonus faits, bravo ma chérie, tu peux être fière de toi. Ton Timon ❤️',pig:'Bravo ma beauté, une vraie battante. Ton Timon ❤️',camel:'Séance douce faite, bravo Pumba, tu peux être fière de toi. Ton Timon ❤️',mammoth:'Tu as bien raison de t’écouter, je pense à toi. Ton Timon ❤️'};
+    gSet('gmTip',(fin[GD.w]||'')+(GD.extra?' '+GD.extra:''));
+    gSet('gmNum','+'+XPW[GD.w]+' XP');$('gmDone').textContent='Valider ma séance';
+    say('Bravo, séance terminée');
+    return;
+  }
+  $('gmDone').textContent='Terminer';
   if(!S.mob)S.mob=[];
   const before=BADGES.filter(b=>b[3](S)).length,first=!S.mob.includes(today());
   if(first){S.mob.push(today());save()}
@@ -839,7 +856,28 @@ function gFinish(){
   if(after.length>before)toast('Nouveau trophée : '+after[after.length-1][1]+' '+after[after.length-1][0]);
   renderHeader();renderBadges();
 }
-function gClose(){if(GD)clearInterval(GD.iv);GD=null;try{speechSynthesis.cancel()}catch(e){}$('gm').classList.remove('on','end');document.body.style.overflow='';renderMob()}
+function gClose(){const valid=GD&&GD.mode==='sess'&&GD.phase==='end';if(GD)clearInterval(GD.iv);GD=null;wakeOff();try{speechSynthesis.cancel()}catch(e){}$('gm').classList.remove('on','end');document.body.style.overflow='';renderMob();if(valid){const v=document.getElementById('validate');if(v){v.disabled=false;v.click()}}}
+let WL=null;
+async function wakeOn(){try{if('wakeLock' in navigator)WL=await navigator.wakeLock.request('screen')}catch(e){}}
+function wakeOff(){try{WL&&WL.release()}catch(e){}WL=null}
+document.addEventListener('visibilitychange',()=>{if(GD&&document.visibilityState==='visible')wakeOn()});
+function startSession(list,w){
+  const p=phase(S);
+  const rounds=(w==='chick'||w==='pig')?parseInt(ROUNDS[p]):1;
+  const base=(w==='chick'?SESSIONS[p]:list).map((e,idx)=>[e,idx]).filter(x=>parseDose(x[0][2])&&!/^Marche|^Petite marche|cardio|marche rapide/i.test(x[0][0]));
+  const L=[],M=[];
+  for(let r=1;r<=rounds;r++)base.forEach(x=>{L.push(x[0]);M.push({idx:x[1],round:r})});
+  if(w==='chick')BONUS[p].forEach((e,k)=>{const idx=SESSIONS[p].length+k;if(parseDose(e[2])&&!/cardio|marche/i.test(e[0])){L.push(e);M.push({idx,round:rounds})}});
+  if(!L.length)return;
+  const walk=list.filter(e=>/marche|cardio/i.test(e[0])).map(e=>e[0].replace('Bonus poussin : ','')+' ('+e[2]+')');
+  GD={list:L,meta:M,i:0,paused:false,iv:null,phase:'ready',mode:'sess',rounds,w,tempo:3,wait:(w==='chick'||w==='pig')?30:15,extra:walk.length?'Il te reste : '+walk.join(', ').toLowerCase()+', quand tu veux.':''};
+  wakeOn();
+  $('gm').classList.remove('end');$('gm').classList.add('on');document.body.style.overflow='hidden';
+  $('gmPause').textContent='⏸';$('gmVoice').textContent=T.voice?'🔊':'🔇';$('gmDone').textContent='Terminer';
+  gShow(0,'Installe-toi, on commence par');
+  let n=5;gSet('gmNum',n);say('Installe-toi. '+(rounds>1?rounds+' tours. ':'')+'On commence par : '+L[0][0]);
+  gTick(()=>{n--;gSet('gmNum',n>0?n:'Go');if(n<=3&&n>0)beep(660,.08);if(n<=0)gWork()});
+}
 $('gmX').addEventListener('click',gClose);
 $('gmDone').addEventListener('click',gClose);
 $('gmPause').addEventListener('click',()=>{if(!GD)return;GD.paused=!GD.paused;$('gmPause').textContent=GD.paused?'▶':'⏸';if(GD.paused)try{speechSynthesis.cancel()}catch(e){}});
