@@ -280,17 +280,17 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
     </div>
     <div class="phase" id="ph1">
       <h3>🌱 Phase 1, le réveil</h3>
-      <p class="when">Semaines 1 et 2, 3 séances de 15 à 20 min</p>
-      <ul><li>Respirer avec le ventre, réveiller les abdos profonds</li><li>Exercices allongée, faible pression sur le bassin</li><li>Marche 20 min les autres jours</li></ul>
+      <p class="when">Semaines 1 et 2, 3 séances d’environ 25 min, 3 tours</p>
+      <ul><li>Gainage complet dès le départ, sur les pieds</li><li>Fessiers et jambes pour une belle posture</li><li>Marche 20 min les autres jours</li></ul>
     </div>
     <div class="phase p2" id="ph2">
       <h3>🌿 Phase 2, la construction</h3>
-      <p class="when">Semaines 3 à 5, 3 à 4 séances de 25 min</p>
-      <ul><li>Gainage qui progresse, premiers exercices debout</li><li>Fessiers et dos pour une belle posture</li><li>Marche rapide, vélo ou natation 25 min</li></ul>
+      <p class="when">Semaines 3 à 5, 3 à 4 séances d’environ 30 min, 3 tours</p>
+      <ul><li>Gainage plus long, planches dynamiques</li><li>Fessiers et dos pour une belle posture</li><li>Marche rapide, vélo ou natation 25 min</li></ul>
     </div>
     <div class="phase p3" id="ph3">
       <h3>🌸 Phase 3, l’affinage</h3>
-      <p class="when">Semaines 6 à 8, 4 séances de 30 min</p>
+      <p class="when">Semaines 6 à 8, 4 séances d’environ 30 min, 2 tours plus longs</p>
       <ul><li>Gainage complet, enchaînements plus dynamiques</li><li>Cardio doux 30 min pour affiner la silhouette</li><li>On garde ce rythme comme nouvelle routine</li></ul>
     </div>
     <div class="card">
@@ -431,81 +431,82 @@ const XPW={chick:40,pig:30,camel:20,mammoth:10,sun:30,cloud:20,rain:10};
 const LEVELS=[[0,'🌱','Graine'],[100,'🌿','Pousse'],[250,'🪴','Tige solide'],[450,'🌷','Fleur'],[700,'🌳','Arbre'],[1000,'👑','Reine du gainage']];
 const WEEKS={
   1:[
-    ['Respiration ventrale','Allongée, genoux pliés, le ventre se gonfle à l’inspiration','2 min'],
-    ['Activation du transverse','Expire et rentre doucement le nombril, tiens 5 s','10 fois'],
-    ['Pont fessier','Monte le bassin en serrant les fessiers','10 fois'],
-    ['Dead bug facile','Sur le dos, tends un bras puis l’autre, dos collé au sol','8 par côté'],
-    ['Planche coudes et genoux','Sur les avant-bras et les genoux, corps aligné, ventre rentré','15 s'],
-    ['Chat-vache','À quatre pattes, enroule puis creuse le dos','1 min'],
+    ['Dead bug complet','Bras et jambe opposés, dos collé au sol','10 par côté'],
+    ['Planche','Sur les avant-bras et les pieds, ventre rentré','30 s'],
+    ['Pont fessier une jambe','Bassin bien horizontal','10 par côté'],
+    ['Bird dog gainé','Ramène coude et genou sous le ventre entre deux','10 par côté'],
+    ['Planche latérale','Sur l’avant-bras et les pieds','30 s par côté'],
+    ['Squats','Fesses en arrière, dos droit','15 fois'],
+    ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','30 s'],
   ],
   2:[
-    ['Respiration ventrale','Pour bien démarrer, le ventre se gonfle à l’inspiration','1 min'],
-    ['Activation du transverse','Rentre le nombril, tiens 5 s en respirant','12 fois'],
-    ['Pont fessier tenu','Monte le bassin et tiens 2 s en haut','10 fois'],
-    ['Bird dog facile','À quatre pattes, tends seulement une jambe derrière','6 par côté'],
-    ['Gainage latéral sur les genoux','Sur l’avant-bras et les genoux, hanches hautes','15 s par côté'],
-    ['Planche coudes et genoux','Ventre rentré, souffle régulier','20 s'],
-    ['Chat-vache','Tout en douceur','1 min'],
-  ],
-  3:[
-    ['Respiration + transverse','Pour bien démarrer','1 min'],
-    ['Dead bug complet','Bras et jambe opposés, lentement','10 par côté'],
-    ['Bird dog','À quatre pattes, bras et jambe opposés tendus','10 par côté'],
-    ['Planche coudes et genoux','Ventre rentré, fesses serrées','30 s'],
-    ['Gainage latéral','Sur l’avant-bras et les genoux','20 s par côté'],
-    ['Pont fessier une jambe','Bassin bien horizontal','8 par côté'],
-    ['Squats','Fesses en arrière, dos droit','12 fois'],
-  ],
-  4:[
-    ['Respiration + transverse','Pour bien démarrer','1 min'],
-    ['Planche','Sur les avant-bras et les pieds, ou les genoux si besoin','20 s'],
-    ['Dead bug complet','Bras et jambe opposés, lentement','12 par côté'],
-    ['Fentes arrière','Un grand pas en arrière, buste droit','8 par côté'],
-    ['Gainage latéral','Hanches bien alignées','25 s par côté'],
-    ['Pont fessier une jambe','Bassin bien horizontal','10 par côté'],
-    ['Squats','Descends lentement, remonte en poussant dans les talons','15 fois'],
-  ],
-  5:[
-    ['Respiration + transverse','Pour bien démarrer','1 min'],
-    ['Bird dog gainé','Ramène coude et genou sous le ventre entre deux','10 par côté'],
-    ['Planche','Sur les avant-bras et les pieds','30 s'],
-    ['Planche touches d’épaules','Sur les mains, genoux au sol si besoin','20 s'],
-    ['Squats','Fesses en arrière, dos droit','15 fois'],
-    ['Pont fessier','Tiens 2 s en haut','15 fois'],
-    ['Gainage latéral','Hanches bien alignées','25 s par côté'],
-  ],
-  6:[
-    ['Planche','Sur les pieds, ventre rentré','40 s'],
-    ['Planche latérale','Sur l’avant-bras et les pieds','25 s par côté'],
-    ['Dead bug lent','Trois secondes pour descendre','12 par côté'],
-    ['Bird dog gainé','Ramène coude et genou sous le ventre entre deux','12 par côté'],
-    ['Squats + fentes','Alterne une série de chaque','12 + 8 par côté'],
-    ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','20 s'],
-    ['Pont fessier','Tiens 2 s en haut','15 fois'],
-  ],
-  7:[
-    ['Planche','Sur les pieds, ventre rentré','45 s'],
-    ['Planche touches d’épaules','Le bassin ne bouge pas','30 s'],
+    ['Planche','Sur les pieds, fesses serrées','40 s'],
+    ['Planche latérale','Hanches bien hautes','30 s par côté'],
     ['Dead bug lent','Trois secondes pour descendre','12 par côté'],
     ['Fentes arrière','Un grand pas en arrière, buste droit','10 par côté'],
-    ['Planche latérale','Sur l’avant-bras et les pieds','30 s par côté'],
-    ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','30 s'],
-    ['Pont fessier une jambe','Bassin bien horizontal','12 par côté'],
+    ['Pont fessier une jambe','Tiens 2 s en haut','12 par côté'],
+    ['Mountain climbers lents','Le bassin ne monte pas','30 s'],
+    ['Squats','Descends lentement, remonte en poussant dans les talons','20 fois'],
+  ],
+  3:[
+    ['Planche','Sur les pieds, ventre rentré','45 s'],
+    ['Planche touches d’épaules','Le bassin ne bouge pas','30 s'],
+    ['Planche latérale','Tends le bras du dessus vers le ciel','35 s par côté'],
+    ['Bird dog gainé','Tiens 2 s bras et jambe tendus','12 par côté'],
+    ['Squats + fentes','Alterne une série de chaque','15 + 10 par côté'],
+    ['Pont fessier une jambe','Bassin bien horizontal','15 par côté'],
+    ['Mountain climbers','Rythme régulier, bassin stable','30 s'],
+  ],
+  4:[
+    ['Planche','Sur les pieds, souffle régulier','50 s'],
+    ['Dead bug lent','Trois secondes pour descendre','15 par côté'],
+    ['Fentes arrière','Le genou arrière frôle le sol','12 par côté'],
+    ['Planche latérale','Hanches bien alignées','40 s par côté'],
+    ['Planche touches d’épaules','Pieds plus serrés pour corser','40 s'],
+    ['Squats','Tiens 2 s en bas','20 fois'],
+    ['Mountain climbers','Rythme régulier, bassin stable','40 s'],
+  ],
+  5:[
+    ['Planche','Sur les pieds, ventre rentré','1 min'],
+    ['Planche latérale','Tends le bras du dessus vers le ciel','40 s par côté'],
+    ['Bird dog gainé','Tiens 2 s bras et jambe tendus','12 par côté'],
+    ['Fentes arrière','Buste droit, genou avant stable','12 par côté'],
+    ['Pont fessier une jambe','Tiens 2 s en haut','12 par côté'],
+    ['Mountain climbers','Rythme régulier, bassin stable','45 s'],
+    ['Squats','Descends lentement','20 fois'],
+  ],
+  6:[
+    ['Planche','Sur les pieds, fesses serrées','1 min'],
+    ['Planche touches d’épaules','Le bassin ne bouge pas','45 s'],
+    ['Planche latérale','Hanches bien hautes','45 s par côté'],
+    ['Dead bug lent','Trois secondes pour descendre','15 par côté'],
+    ['Squats + fentes','Alterne une série de chaque','20 + 12 par côté'],
+    ['Mountain climbers','Rythme régulier, bassin stable','45 s'],
+    ['Pont fessier une jambe','Tiens 2 s en haut','15 par côté'],
+  ],
+  7:[
+    ['Planche','Sur les pieds, souffle régulier','75 s'],
+    ['Planche latérale','Tends le bras du dessus vers le ciel','50 s par côté'],
+    ['Bird dog gainé','Tiens 2 s bras et jambe tendus','15 par côté'],
+    ['Fentes arrière','Le genou arrière frôle le sol','15 par côté'],
+    ['Planche touches d’épaules','Pieds serrés','1 min'],
+    ['Mountain climbers','Rythme régulier, bassin stable','1 min'],
+    ['Pont fessier une jambe','Tiens 2 s en haut','15 par côté'],
   ],
   8:[
-    ['Planche','Sur les pieds, ventre rentré','50 s'],
-    ['Planche latérale','Sur l’avant-bras et les pieds','30 s par côté'],
-    ['Bird dog gainé','Ramène coude et genou sous le ventre entre deux','12 par côté'],
-    ['Squats','Descends lentement, remonte en poussant dans les talons','20 fois'],
-    ['Fentes arrière','Un grand pas en arrière, buste droit','12 par côté'],
-    ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','30 s'],
-    ['Pont fessier une jambe','Bassin bien horizontal','12 par côté'],
+    ['Planche','Le grand final, tu peux le faire','90 s'],
+    ['Planche latérale','Hanches bien hautes','1 min par côté'],
+    ['Dead bug lent','Trois secondes pour descendre','15 par côté'],
+    ['Squats','Descends lentement','25 fois'],
+    ['Fentes arrière','Buste droit, genou avant stable','15 par côté'],
+    ['Mountain climbers','Rythme régulier, bassin stable','1 min'],
+    ['Pont fessier une jambe','Tiens 2 s en haut','15 par côté'],
   ]
 };
-const ROUNDS={1:'2 tours',2:'3 tours',3:'3 tours'};
+const ROUNDS={1:'3 tours',2:'3 tours',3:'2 tours'};
 const BONUS={
-  1:[['Bonus poussin : planche coudes et genoux','Essaie de battre ton temps habituel','max'],['Bonus poussin : marche rapide','En plus de ta séance','+10 min']],
-  2:[['Bonus poussin : planche touches d’épaules','En planche, touche une épaule puis l’autre sans bouger le bassin','20 s'],['Bonus poussin : cardio','Rallonge ta marche, ton vélo ou ta nage','+10 min']],
+  1:[['Bonus poussin : record de planche','Tiens le plus longtemps possible et note ton record','max'],['Bonus poussin : marche rapide','En plus de ta séance','+10 min']],
+  2:[['Bonus poussin : planche touches d’épaules','En planche, touche une épaule puis l’autre sans bouger le bassin','45 s'],['Bonus poussin : cardio','Rallonge ta marche, ton vélo ou ta nage','+10 min']],
   3:[['Bonus poussin : record de planche','Tiens le plus longtemps possible et note ton record','max'],['Bonus poussin : cardio','Rallonge ton cardio','+10 min']]
 };
 const CARDIO={1:'Puis 20 min de marche, aujourd’hui ou demain',2:'Puis 25 min de marche rapide, vélo ou natation',3:'Puis 30 min de cardio doux : marche rapide, vélo, natation'};
