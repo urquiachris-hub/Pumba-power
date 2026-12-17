@@ -276,6 +276,7 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
         <li>🦣 <b>Mammouth</b> : on ne te demande rien, juste 5 à 10 minutes de soin pour toi.</li>
       </ul>
       <p>Chaque animal fait avancer la mission, même le mammouth.</p>
+      <p>Les exercices changent chaque semaine, pour ne jamais tourner en rond. La semaine compte à partir du jour où tu as commencé.</p>
     </div>
     <div class="phase" id="ph1">
       <h3>🌱 Phase 1, le réveil</h3>
@@ -423,30 +424,57 @@ const LOVE=[
   'J’ai de la chance d’être avec toi, je me sens privilégié.'
 ];
 let S={log:[],defis:Array(8).fill(false),mob:[]};
-try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.log))S={log:p.log,defis:Array.isArray(p.defis)?p.defis:Array(8).fill(false),mob:Array.isArray(p.mob)?p.mob:[]};}}catch(e){}
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.log))S={log:p.log,defis:Array.isArray(p.defis)?p.defis:Array(8).fill(false),mob:Array.isArray(p.mob)?p.mob:[],start:p.start};}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const XPW={chick:40,pig:30,camel:20,mammoth:10,sun:30,cloud:20,rain:10};
 const LEVELS=[[0,'🌱','Graine'],[100,'🌿','Pousse'],[250,'🪴','Tige solide'],[450,'🌷','Fleur'],[700,'🌳','Arbre'],[1000,'👑','Reine du gainage']];
-const SESSIONS={
+const WEEKS={
   1:[
     ['Respiration ventrale','Allongée, genoux pliés, le ventre se gonfle à l’inspiration','2 min'],
     ['Activation du transverse','Expire et rentre doucement le nombril, tiens 5 s','10 fois'],
     ['Pont fessier','Monte le bassin en serrant les fessiers','10 fois'],
     ['Dead bug facile','Sur le dos, tends un bras puis l’autre, dos collé au sol','8 par côté'],
-    ['Planche sur les genoux','Corps aligné, ventre rentré, souffle régulier','15 s'],
+    ['Planche coudes et genoux','Sur les avant-bras et les genoux, corps aligné, ventre rentré','15 s'],
     ['Chat-vache','À quatre pattes, enroule puis creuse le dos','1 min'],
   ],
   2:[
+    ['Respiration ventrale','Pour bien démarrer, le ventre se gonfle à l’inspiration','1 min'],
+    ['Activation du transverse','Rentre le nombril, tiens 5 s en respirant','12 fois'],
+    ['Pont fessier tenu','Monte le bassin et tiens 2 s en haut','10 fois'],
+    ['Bird dog facile','À quatre pattes, tends seulement une jambe derrière','6 par côté'],
+    ['Gainage latéral sur les genoux','Sur l’avant-bras et les genoux, hanches hautes','15 s par côté'],
+    ['Planche coudes et genoux','Ventre rentré, souffle régulier','20 s'],
+    ['Chat-vache','Tout en douceur','1 min'],
+  ],
+  3:[
     ['Respiration + transverse','Pour bien démarrer','1 min'],
     ['Dead bug complet','Bras et jambe opposés, lentement','10 par côté'],
     ['Bird dog','À quatre pattes, bras et jambe opposés tendus','10 par côté'],
-    ['Planche','Sur les genoux puis sur les pieds dès que possible','25 s'],
+    ['Planche coudes et genoux','Ventre rentré, fesses serrées','30 s'],
     ['Gainage latéral','Sur l’avant-bras et les genoux','20 s par côté'],
     ['Pont fessier une jambe','Bassin bien horizontal','8 par côté'],
     ['Squats','Fesses en arrière, dos droit','12 fois'],
   ],
-  3:[
+  4:[
+    ['Respiration + transverse','Pour bien démarrer','1 min'],
+    ['Planche','Sur les avant-bras et les pieds, ou les genoux si besoin','20 s'],
+    ['Dead bug complet','Bras et jambe opposés, lentement','12 par côté'],
+    ['Fentes arrière','Un grand pas en arrière, buste droit','8 par côté'],
+    ['Gainage latéral','Hanches bien alignées','25 s par côté'],
+    ['Pont fessier une jambe','Bassin bien horizontal','10 par côté'],
+    ['Squats','Descends lentement, remonte en poussant dans les talons','15 fois'],
+  ],
+  5:[
+    ['Respiration + transverse','Pour bien démarrer','1 min'],
+    ['Bird dog gainé','Ramène coude et genou sous le ventre entre deux','10 par côté'],
+    ['Planche','Sur les avant-bras et les pieds','30 s'],
+    ['Planche touches d’épaules','Sur les mains, genoux au sol si besoin','20 s'],
+    ['Squats','Fesses en arrière, dos droit','15 fois'],
+    ['Pont fessier','Tiens 2 s en haut','15 fois'],
+    ['Gainage latéral','Hanches bien alignées','25 s par côté'],
+  ],
+  6:[
     ['Planche','Sur les pieds, ventre rentré','40 s'],
     ['Planche latérale','Sur l’avant-bras et les pieds','25 s par côté'],
     ['Dead bug lent','Trois secondes pour descendre','12 par côté'],
@@ -454,11 +482,29 @@ const SESSIONS={
     ['Squats + fentes','Alterne une série de chaque','12 + 8 par côté'],
     ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','20 s'],
     ['Pont fessier','Tiens 2 s en haut','15 fois'],
+  ],
+  7:[
+    ['Planche','Sur les pieds, ventre rentré','45 s'],
+    ['Planche touches d’épaules','Le bassin ne bouge pas','30 s'],
+    ['Dead bug lent','Trois secondes pour descendre','12 par côté'],
+    ['Fentes arrière','Un grand pas en arrière, buste droit','10 par côté'],
+    ['Planche latérale','Sur l’avant-bras et les pieds','30 s par côté'],
+    ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','30 s'],
+    ['Pont fessier une jambe','Bassin bien horizontal','12 par côté'],
+  ],
+  8:[
+    ['Planche','Sur les pieds, ventre rentré','50 s'],
+    ['Planche latérale','Sur l’avant-bras et les pieds','30 s par côté'],
+    ['Bird dog gainé','Ramène coude et genou sous le ventre entre deux','12 par côté'],
+    ['Squats','Descends lentement, remonte en poussant dans les talons','20 fois'],
+    ['Fentes arrière','Un grand pas en arrière, buste droit','12 par côté'],
+    ['Mountain climbers lents','En planche, genou vers la poitrine, sans à-coups','30 s'],
+    ['Pont fessier une jambe','Bassin bien horizontal','12 par côté'],
   ]
 };
 const ROUNDS={1:'2 tours',2:'3 tours',3:'3 tours'};
 const BONUS={
-  1:[['Bonus poussin : planche sur les genoux','Essaie de battre ton temps habituel','max'],['Bonus poussin : marche rapide','En plus de ta séance','+10 min']],
+  1:[['Bonus poussin : planche coudes et genoux','Essaie de battre ton temps habituel','max'],['Bonus poussin : marche rapide','En plus de ta séance','+10 min']],
   2:[['Bonus poussin : planche touches d’épaules','En planche, touche une épaule puis l’autre sans bouger le bassin','20 s'],['Bonus poussin : cardio','Rallonge ta marche, ton vélo ou ta nage','+10 min']],
   3:[['Bonus poussin : record de planche','Tiens le plus longtemps possible et note ton record','max'],['Bonus poussin : cardio','Rallonge ton cardio','+10 min']]
 };
@@ -502,10 +548,14 @@ const BADGES=[
 ];
 
 function xp(s){return s.log.reduce((a,l)=>a+(XPW[l.w]||0),0)+s.defis.filter(Boolean).length*25+(s.mob||[]).length*10}
-function phase(s){const n=s.log.length;return n>=19?3:n>=7?2:1}
+function weekOf(s){if(!s.start)return 1;const a=new Date(s.start+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.max(1,Math.floor(Math.round((b-a)/86400000)/7)+1)}
+function progWeek(s){const w=weekOf(s);return w<=8?w:6+((w-6)%3)}
+function phase(s){const w=progWeek(s);return w>=6?3:w>=3?2:1}
+function shiftDate(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function esc(t){return t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 
+if(!S.start){const n=S.log.length,ph=n>=19?3:n>=7?2:1;S.start=shiftDate(today(),-7*({1:0,2:2,3:5}[ph]));save();}
 let weather=null;
 function renderHeader(){
   const x=xp(S);let i=0;LEVELS.forEach((l,k)=>{if(x>=l[0])i=k});
@@ -516,7 +566,7 @@ function renderHeader(){
   document.getElementById('xpBar').style.width=pct+'%';
   document.getElementById('xpTxt').textContent=x+' XP'+(nxt?' sur '+nxt[0]:'');
   const p=phase(S);
-  document.getElementById('phaseTxt').textContent=['','Phase 1, le réveil','Phase 2, la construction','Phase 3, l’affinage'][p]+' · '+S.log.length+' séance'+(S.log.length>1?'s':'');
+  document.getElementById('phaseTxt').textContent='Semaine '+Math.min(weekOf(S),99)+' · '+['','le réveil','la construction','l’affinage'][p]+' · '+S.log.length+' séance'+(S.log.length>1?'s':'');
   ['ph1','ph2','ph3'].forEach((id,k)=>document.getElementById(id).classList.toggle('locked',k+1>p));
 }
 function renderSession(){
@@ -528,9 +578,9 @@ function renderSession(){
     return;
   }
   if(!weather){box.innerHTML='<div class="hint">Choisis ton animal : la séance s’adapte à ta forme du jour. Même un jour mammouth compte dans ta mission.</div>';return}
-  const p=phase(S);let list,title,sub,extra='';
-  if(weather==='chick'){list=SESSIONS[p].concat(BONUS[p]);title='Séance poussin';sub=ROUNDS[p]+', 30 s de repos, puis les bonus';extra=CARDIO[p]+'. Profite de cette belle journée !';}
-  else if(weather==='pig'){list=SESSIONS[p];title='Séance cochon';sub=ROUNDS[p]+', 30 s de repos entre les exercices';extra=CARDIO[p];}
+  const p=phase(S),wk=progWeek(S);let list,title,sub,extra='';
+  if(weather==='chick'){list=WEEKS[wk].concat(BONUS[p]);title='Séance poussin · semaine '+weekOf(S);sub=ROUNDS[p]+', 10 s de repos, puis les bonus';extra=CARDIO[p]+'. Profite de cette belle journée !';}
+  else if(weather==='pig'){list=WEEKS[wk];title='Séance cochon · semaine '+weekOf(S);sub=ROUNDS[p]+', 10 s de repos entre les exercices';extra=CARDIO[p];}
   else if(weather==='camel'){list=SOFT;title='Séance chameau';sub='1 tour, tout en douceur';extra='Si la douleur monte, passe en mode mammouth.';}
   else{list=REST;title='Pause mammouth';sub='On ne te parle pas. Juste 5 à 10 minutes pour toi';extra='Chaleur, silence, et une tisane gingembre si tu aimes.';}
   CUR=list;
@@ -579,6 +629,7 @@ const GUIDE=[
  {id:'pont',n:'Pont fessier',f:FIG(H(30,95)+P('42,99 115,99','ghost')+P('42,99 112,72','acc')+P('112,72 150,64 165,104')+P('44,102 95,104')+A(112,58,112,40)),pos:'Sur le dos, genoux pliés, pieds à plat largeur de bassin, bras le long du corps.',mv:'Expire et monte le bassin en serrant les fessiers jusqu’à aligner genoux, hanches et épaules. Redescends doucement.',err:'Cambrer le bas du dos ou pousser avec la nuque.',tip:'En version une jambe, garde le bassin bien horizontal, comme un plateau.',q:'pont fessier exercice débutant'},
  {id:'deadbug',n:'Dead bug',f:FIG(H(30,96)+P('42,99 115,99')+P('55,99 58,58')+P('55,99 22,72','acc')+P('115,99 118,66 150,64')+P('115,99 178,90','acc')),pos:'Sur le dos, bras tendus vers le plafond, genoux pliés à 90° au-dessus des hanches.',mv:'Expire et descends lentement un bras derrière la tête et la jambe opposée vers le sol, sans les poser. Reviens, puis change de côté.',err:'Le bas du dos qui se décolle du sol.',tip:'Glisse ta main sous le bas du dos : il doit rester appuyé dessus. Version facile, on bouge seulement les bras.',q:'dead bug exercice gainage débutant'},
  {id:'planche',n:'Planche',f:FIG(H(46,72)+P('60,104 86,104')+P('60,104 60,80')+P('60,80 195,102')+P('60,80 128,92 128,104','ghost')),pos:'Sur les avant-bras, coudes sous les épaules, sur les genoux (en transparent) ou sur la pointe des pieds.',mv:'Rentre le nombril, serre les fessiers et garde le corps droit comme une planche. Respire normalement.',err:'Les fesses trop hautes, le dos qui s’affaisse ou la tête qui tombe.',tip:'Regarde le sol entre tes mains. Mieux vaut 15 s parfaites que 40 s mal faites.',q:'planche gainage genoux débutante'},
+ {id:'planchegenoux',n:'Planche coudes et genoux',f:FIG(H(46,72)+P('60,104 86,104')+P('60,104 60,80')+P('60,80 128,94 128,104','acc')+P('128,104 176,104')),pos:'Sur les avant-bras, coudes sous les épaules, genoux au sol, pieds en l’air ou posés.',mv:'Rentre le nombril, serre les fessiers : une ligne droite de la tête aux genoux. Respire normalement.',err:'Les fesses en l’air ou le dos qui se creuse.',tip:'C’est la version de départ. Quand elle devient facile, passe sur la pointe des pieds.',q:'planche sur les genoux avant-bras débutante'},
  {id:'lateral',n:'Gainage latéral',f:FIG(H(46,70)+P('60,104 82,104')+P('60,104 60,78')+P('60,78 195,104')+P('62,78 72,32','acc')),pos:'Sur le côté, avant-bras au sol, coude sous l’épaule, genoux pliés ou jambes tendues.',mv:'Monte les hanches pour aligner tête, hanches et pieds. Tends l’autre bras vers le ciel si tu te sens stable.',err:'Les hanches qui retombent ou partent en arrière.',tip:'Imagine que tu es collée contre un mur dans ton dos.',q:'gainage latéral genoux débutant'},
  {id:'chat',n:'Chat-vache',f:FIG(H(46,84)+P('60,104 60,72')+Q('M60 72 Q100 40 140 72','acc')+Q('M60 72 Q100 96 140 72','ghost')+P('140,72 140,104 178,104')),pos:'À quatre pattes, mains sous les épaules, genoux sous les hanches.',mv:'Expire en enroulant le dos vers le plafond (le chat), inspire en le creusant doucement (la vache).',err:'Aller trop vite ou forcer l’amplitude.',tip:'Bouge vertèbre par vertèbre, au rythme de ta respiration.',q:'chat vache yoga exercice'},
  {id:'birddog',n:'Bird dog',f:FIG(H(58,56)+P('70,104 70,72')+P('70,72 140,72')+P('140,72 140,104 172,104')+P('70,72 22,66','acc')+P('140,72 202,64','acc')),pos:'À quatre pattes, dos plat, nombril rentré.',mv:'Tends lentement un bras devant et la jambe opposée derrière, tiens 2 s, reviens. Change de côté.',err:'Le bassin qui bascule sur le côté ou le dos qui se creuse.',tip:'Imagine un verre d’eau posé sur le bas de ton dos : il ne doit pas tomber.',q:'bird dog exercice gainage'},
@@ -628,7 +679,7 @@ const MOBGUIDE=[
  {id:'ischios',n:'Étirement arrière des cuisses',pos:'Allongée sur le dos, une jambe levée, une ceinture ou une écharpe autour du pied.',mv:'Tends doucement la jambe vers le plafond en tenant la ceinture, sans forcer. Change de côté.',err:'Tirer jusqu’à trembler ou décoller les fesses.',tip:'Garde le genou très légèrement fléchi si ça tire trop.',q:'étirement ischio jambiers allongé sangle'}
 ];
 MOBGUIDE.forEach(g=>{g.f=MF[g.id]||''});
-const RULES=[['Respiration papillon','resppap'],['Bascules du bassin','bascule'],['Genoux-poitrine','genouxpoitrine'],['Cercles de hanche','rotq'],['90/90','h9090'],['Fente basse','fentebasse'],['Hula hoop','hula'],['Bébé heureux','happybaby'],['Jambes au mur','jambesmur'],['Fil de l','filaiguille'],['Livre ouvert','livreouvert'],['fessier en 4','piriforme'],['Essuie-glaces','essuie'],['Squat profond','squatprofond'],['arrière des cuisses','ischios'],['touches','touches'],['latéral','lateral'],['espiration','resp'],['transverse','transverse'],['Pont','pont'],['Dead bug','deadbug'],['lanche','planche'],['Chat','chat'],['Bird dog','birddog'],['Squat','squat'],['Mountain','mountain'],['enfant','enfant'],['Papillon','papillon'],['Torsion','torsion']];
+const RULES=[['Respiration papillon','resppap'],['Bascules du bassin','bascule'],['Genoux-poitrine','genouxpoitrine'],['Cercles de hanche','rotq'],['90/90','h9090'],['Fente basse','fentebasse'],['Hula hoop','hula'],['Bébé heureux','happybaby'],['Jambes au mur','jambesmur'],['Fil de l','filaiguille'],['Livre ouvert','livreouvert'],['fessier en 4','piriforme'],['Essuie-glaces','essuie'],['Squat profond','squatprofond'],['arrière des cuisses','ischios'],['coudes et genoux','planchegenoux'],['Fentes','fente'],['touches','touches'],['latéral','lateral'],['espiration','resp'],['transverse','transverse'],['Pont','pont'],['Dead bug','deadbug'],['lanche','planche'],['Chat','chat'],['Bird dog','birddog'],['Squat','squat'],['Mountain','mountain'],['enfant','enfant'],['Papillon','papillon'],['Torsion','torsion']];
 function guideFor(name){const r=RULES.find(r=>name.indexOf(r[0])>-1);return r?r[1]:''}
 function fiche(g){return '<details class="exo" id="g-'+g.id+'"><summary>'+g.n+'</summary><div class="body">'+g.f+'<p><b>Position :</b> '+g.pos+'</p><p><b>Le mouvement :</b> '+g.mv+'</p><p><b>À éviter :</b> '+g.err+'</p><p><b>Pour te corriger :</b> '+g.tip+'</p><a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(g.q)+'" target="_blank" rel="noopener">▶ Voir des vidéos de démonstration</a></div></details>'}
 function renderGuide(){document.getElementById('exList').innerHTML='<h3 class="exgrp">Renforcement</h3>'+GUIDE.map(fiche).join('')+'<h3 class="exgrp">Mobilité</h3>'+MOBGUIDE.map(fiche).join('')}
@@ -637,7 +688,7 @@ renderGuide();
 
 /* ===== Timer et coach vocal ===== */
 let CUR=[];
-const T={paused:false,iv:null,voice:true,tempo:3};
+const T={paused:false,iv:null,voice:true,tempo:4};
 let job=null;
 const $=id=>document.getElementById(id);
 function parseDose(d){
@@ -669,7 +720,7 @@ function startTimer(ex,idx,pref){
 function renderTempo(){
   const el=$('tmTempo');
   if(job.phase==='work'&&job.cfg.type==='reps'){
-    el.innerHTML=[['Lent',4],['Normal',3],['Rapide',2],['Je compte moi-même',0]].map(x=>'<button data-t="'+x[1]+'" aria-pressed="'+(T.tempo===x[1])+'">'+x[0]+'</button>').join('');
+    el.innerHTML=[['Lent',5],['Normal',4],['Rapide',3],['Je compte moi-même',0]].map(x=>'<button data-t="'+x[1]+'" aria-pressed="'+(T.tempo===x[1])+'">'+x[0]+'</button>').join('');
     el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{T.tempo=+b.dataset.t;runWork(true)}));
   } else el.innerHTML='';
 }
@@ -711,7 +762,7 @@ function endWork(){
   startRest();
 }
 function startRest(){
-  job.phase='rest';job.val=30;$('tmTap').hidden=true;$('tmTempo').innerHTML='';
+  job.phase='rest';job.val=10;$('tmTap').hidden=true;$('tmTempo').innerHTML='';
   $('tmLab').textContent='Bravo ! Repos avant l’exercice suivant';$('tmNum').textContent=job.val;$('tmStop').textContent='Passer le repos';
   tick(()=>{job.val--;$('tmNum').textContent=job.val;if(job.val===3)say('Prépare-toi');if(job.val<=0){beep(880,.2);buzz(150);closeTm()}});
 }
@@ -864,13 +915,13 @@ document.addEventListener('visibilitychange',()=>{if(GD&&document.visibilityStat
 function startSession(list,w){
   const p=phase(S);
   const rounds=(w==='chick'||w==='pig')?parseInt(ROUNDS[p]):1;
-  const base=(w==='chick'?SESSIONS[p]:list).map((e,idx)=>[e,idx]).filter(x=>parseDose(x[0][2])&&!/^Marche|^Petite marche|cardio|marche rapide/i.test(x[0][0]));
+  const base=(w==='chick'?WEEKS[progWeek(S)]:list).map((e,idx)=>[e,idx]).filter(x=>parseDose(x[0][2])&&!/^Marche|^Petite marche|cardio|marche rapide/i.test(x[0][0]));
   const L=[],M=[];
   for(let r=1;r<=rounds;r++)base.forEach(x=>{L.push(x[0]);M.push({idx:x[1],round:r})});
-  if(w==='chick')BONUS[p].forEach((e,k)=>{const idx=SESSIONS[p].length+k;if(parseDose(e[2])&&!/cardio|marche/i.test(e[0])){L.push(e);M.push({idx,round:rounds})}});
+  if(w==='chick')BONUS[p].forEach((e,k)=>{const idx=WEEKS[progWeek(S)].length+k;if(parseDose(e[2])&&!/cardio|marche/i.test(e[0])){L.push(e);M.push({idx,round:rounds})}});
   if(!L.length)return;
   const walk=list.filter(e=>/marche|cardio/i.test(e[0])).map(e=>e[0].replace('Bonus poussin : ','')+' ('+e[2]+')');
-  GD={list:L,meta:M,i:0,paused:false,iv:null,phase:'ready',mode:'sess',rounds,w,tempo:3,wait:(w==='chick'||w==='pig')?30:15,extra:walk.length?'Il te reste : '+walk.join(', ').toLowerCase()+', quand tu veux.':''};
+  GD={list:L,meta:M,i:0,paused:false,iv:null,phase:'ready',mode:'sess',rounds,w,tempo:4,wait:10,extra:walk.length?'Il te reste : '+walk.join(', ').toLowerCase()+', quand tu veux.':''};
   wakeOn();
   $('gm').classList.remove('end');$('gm').classList.add('on');document.body.style.overflow='hidden';
   $('gmPause').textContent='⏸';$('gmVoice').textContent=T.voice?'🔊':'🔇';$('gmDone').textContent='Terminer';
@@ -897,7 +948,7 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));window.scrollTo(0,0);
 }));
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){S={log:[],defis:Array(8).fill(false),mob:[]};save();renderAll();}});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){S={log:[],defis:Array(8).fill(false),mob:[],start:today()};save();renderAll();}});
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
 renderAll();
 </script>
