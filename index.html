@@ -310,7 +310,7 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
   <!-- MOBILITÉ -->
   <section class="tab" id="t-mob">
     <h2 class="ask">Ta routine mobilité</h2>
-    <p class="intro">Chaque jour : 3 exercices pour relâcher le bassin, puis 4 exercices d’un thème qui change.</p>
+    <p class="intro">Spécial nuque et haut du dos. Chaque jour : 3 exercices pour détendre la nuque et les épaules, puis 4 exercices d’un thème qui change.</p>
     <div id="mobBox"></div>
   </section>
 
@@ -545,7 +545,7 @@ const BADGES=[
   ['🦣','Mammouth respecté','1 jour mammouth validé',s=>s.log.some(l=>l.w==='mammoth'||l.w==='rain')],
   ['🥗','Assiette pro','4 défis relevés',s=>s.defis.filter(Boolean).length>=4],
   ['🧘','Souple comme Pumba','7 jours de mobilité',s=>(s.mob||[]).length>=7],
-  ['🌊','Bassin zen','21 jours de mobilité',s=>(s.mob||[]).length>=21],
+  ['🌊','Nuque zen','21 jours de mobilité',s=>(s.mob||[]).length>=21],
 ];
 
 function xp(s){return s.log.reduce((a,l)=>a+(XPW[l.w]||0),0)+s.defis.filter(Boolean).length*25+(s.mob||[]).length*10}
@@ -660,27 +660,40 @@ const MF={
  piriforme:MFIG(G2('rock',H(32,96)+P('44,99 118,99')+P('118,99 108,62 136,56')+P('118,99 154,80 112,66','acc')+P('56,97 104,72'),' style="transform-origin:118px 99px"')),
  essuie:MFIG(H(40,60)+P('52,60 120,60')+P('64,60 70,26')+P('64,60 70,94')+G2('pa',P('120,60 150,32 178,40','acc'))+G2('pb',P('120,60 150,88 178,80','acc')),'vue du dessus'),
  squatprofond:MFIG('<line class="wall" x1="58" y1="24" x2="58" y2="108"/>'+G2('pa',H(126,16)+P('126,28 128,66')+P('128,66 124,104')+P('126,38 60,50'))+G2('pb',H(114,40)+P('120,52 138,92')+P('138,92 100,80 116,104','acc')+P('122,58 60,60'))),
+ respdetente:MFIG(H(32,96)+P('44,99 120,99')+P('120,99 150,70 178,104')+P('56,99 74,104')+'<circle class="breath" cx="96" cy="92" r="11"/>'+A(60,80,60,96)),
+ menton:MFIG(H(32,96)+P('44,99 120,99')+P('120,99 150,70 178,104')+G2('pa',P('22,90 16,96','acc'))+G2('pb',P('26,98 22,104','acc'))+A(14,80,26,92)),
+ enroules:MFIG(H(120,18)+P('120,30 120,70')+P('120,70 112,104')+P('120,70 128,104')+P('120,38 124,66')+'<circle class="orbit" cx="120" cy="36" r="10"/>'+DOT('M110,36 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0',3.5),'vue de côté'),
+ non:MFIG(P('58,60 170,60')+P('70,40 70,80')+H(46,60)+G2('pa',P('46,60 36,52','acc'))+G2('pb',P('46,60 36,68','acc')),'vue du dessus'),
+ oui:MFIG(P('108,80 140,80')+P('120,80 120,44')+P('120,80 146,82 146,104')+G2('pa',H(122,30))+G2('pb',H(128,34))+P('120,50 132,70'),'vue de côté'),
+ oreille:MFIG(P('120,40 120,74')+P('100,44 140,44')+P('100,44 96,72')+P('140,44 144,72')+P('120,74 104,78 104,104')+P('120,74 136,78 136,104')+G2('pa',P('120,42 114,36')+H(110,28))+G2('pb',P('120,42 126,36')+H(130,28)),'vue de face'),
+ haussement:MFIG(P('120,40 120,74')+H(120,24)+P('120,74 104,78 104,104')+P('120,74 136,78 136,104')+G2('pa',P('100,46 120,42 140,46')+P('100,46 96,72')+P('140,46 144,72'))+G2('pb',P('100,36 120,40 140,36','acc')+P('100,36 96,64')+P('140,36 144,64')),'vue de face'),
+ serviette:MFIG(H(32,98)+P('44,97 120,99')+P('120,99 150,70 178,104')+'<circle class="dotm" cx="70" cy="101" r="6"/>'+G2('pa',P('60,96 44,82'))+G2('pb',P('60,96 16,90','acc'))),
+ ange:MFIG(H(46,60)+P('58,60 170,60')+G2('pa',P('72,60 86,38 70,24','acc')+P('72,60 86,82 70,96','acc'))+G2('pb',P('72,60 40,30','acc')+P('72,60 40,90','acc')),'vue du dessus'),
+ omoplates:MFIG(H(120,18)+P('120,30 120,70')+P('120,70 112,104')+P('120,70 128,104')+G2('pa',P('106,38 100,68')+P('134,38 140,68'))+G2('pb',P('108,38 94,52 102,30','acc')+P('132,38 146,52 138,30','acc')),'vue de dos'),
+ pecto:MFIG('<line class="wall" x1="160" y1="8" x2="160" y2="108"/>'+H(118,18)+P('118,30 120,70')+P('120,70 110,104')+P('120,70 130,104')+P('118,36 160,36 160,18','acc')+A(96,50,112,50)),
+ rotassise:MFIG(P('120,40 120,74')+H(120,24)+P('104,46 136,46')+P('104,46 128,56')+P('136,46 112,56')+P('120,74 104,78 104,104')+P('120,74 136,78 136,104')+'<ellipse class="orbit" cx="120" cy="50" rx="26" ry="7"/>'+DOT('M94,50 a26,7 0 1,0 52,0 a26,7 0 1,0 -52,0',3.5),'vue de face'),
+ balle:MFIG('<line class="wall" x1="152" y1="8" x2="152" y2="108"/>'+H(138,18)+P('140,30 142,70')+P('142,70 134,104')+P('142,70 146,104')+P('140,36 128,60')+G2('pa','<circle class="dotm" cx="147" cy="40" r="5"/>')+G2('pb','<circle class="dotm" cx="147" cy="56" r="5"/>')),
  ischios:MFIG(H(32,96)+P('44,99 120,99')+P('120,99 150,70 178,104')+G2('pa',P('120,99 168,44','acc')+P('56,97 100,62')+'<line class="strap" x1="100" y1="62" x2="168" y2="44"/>')+G2('pb',P('120,99 134,26','acc')+P('56,97 96,56')+'<line class="strap" x1="96" y1="56" x2="134" y2="26"/>'))
 };
 const MOBGUIDE=[
- {id:'resppap',n:'Respiration papillon',pos:'Allongée sur le dos, plantes de pieds collées, genoux qui s’ouvrent sur les côtés, posés sur des coussins.',mv:'Mains sur le bas du ventre. Inspire lentement par le nez : le ventre se gonfle sous tes mains. Expire longuement par la bouche en laissant le bassin et l’intérieur des cuisses se relâcher.',err:'Forcer pour que les genoux touchent le sol.',tip:'La différence avec la respiration ventrale de la séance : ici, les jambes en papillon ouvrent le bassin, et on cherche le relâchement, pas le gainage.',q:'respiration papillon allongée relaxation bassin'},
- {id:'bascule',n:'Bascules du bassin',pos:'Allongée sur le dos, genoux pliés, pieds à plat.',mv:'Plaque doucement le bas du dos au sol en expirant, puis laisse-le se creuser un peu en inspirant. Tout petit mouvement, lent, comme un bercement.',err:'Pousser avec les pieds ou décoller les fesses.',tip:'Garde le mouvement petit et fluide, c’est le bassin qui roule, rien d’autre.',q:'bascule du bassin allongée rétroversion antéversion'},
- {id:'genouxpoitrine',n:'Genoux-poitrine bercés',pos:'Allongée sur le dos, ramène les deux genoux vers la poitrine, mains sur les genoux.',mv:'Berce-toi doucement de droite à gauche, puis fais de petits cercles avec les genoux. Le bas du dos se masse contre le sol.',err:'Tirer fort sur les genoux.',tip:'Si ça tire dans le ventre, écarte un peu les genoux.',q:'genoux poitrine bercement bas du dos'},
- {id:'rotq',n:'Cercles de hanche à quatre pattes',pos:'À quatre pattes, mains sous les épaules, genoux sous les hanches.',mv:'Lève un genou de quelques centimètres et dessine de grands cercles avec, lentement, dans un sens puis dans l’autre.',err:'Le dos qui se creuse ou le bassin qui bascule.',tip:'Rentre doucement le nombril pour garder le dos stable.',q:'cercles de hanche quatre pattes mobilité'},
- {id:'h9090',n:'Bascules 90/90',pos:'Assise au sol, les deux genoux pliés à 90° et couchés du même côté, mains au sol derrière toi.',mv:'Fais basculer les deux genoux de l’autre côté, comme des essuie-glaces, en gardant les pieds au sol.',err:'Forcer pour poser les genoux au sol.',tip:'Mets un coussin sous les fesses si c’est difficile au début.',q:'90 90 hip switch mobilité hanche'},
- {id:'fentebasse',n:'Fente basse',pos:'Un genou au sol (sur un coussin), l’autre pied devant, genou au-dessus de la cheville.',mv:'Avance doucement le bassin vers l’avant, buste droit, jusqu’à sentir un étirement à l’avant de la hanche du genou posé.',err:'Cambrer le bas du dos.',tip:'Serre légèrement la fesse du côté du genou au sol : l’étirement arrive tout de suite.',q:'étirement psoas fente basse genou au sol'},
- {id:'hula',n:'Hula hoop',pos:'Debout, pieds écartés largeur de bassin, genoux souples, mains sur les hanches.',mv:'Dessine de grands cercles avec le bassin, comme avec un cerceau : 5 dans un sens, puis 5 dans l’autre. Les épaules restent tranquilles.',err:'Bouger les épaules à la place du bassin.',tip:'Mets de la musique, c’est encore mieux.',q:'cercles du bassin debout mobilité'},
- {id:'happybaby',n:'Bébé heureux',pos:'Allongée sur le dos, genoux pliés vers les aisselles, mains sur l’extérieur des pieds ou derrière les genoux.',mv:'Laisse les genoux descendre doucement vers le sol de chaque côté, et berce-toi légèrement.',err:'Décoller la tête ou le bas du dos.',tip:'Mains derrière les genoux si les pieds sont trop loin, c’est tout aussi efficace.',q:'posture bébé heureux yoga'},
- {id:'jambesmur',n:'Jambes au mur',pos:'Allongée, les fesses près d’un mur, les jambes tendues contre le mur.',mv:'Reste immobile, bras relâchés, et respire calmement dans le ventre.',err:'Avoir les fesses trop loin du mur.',tip:'Laisse les jambes s’ouvrir un peu en papillon contre le mur pour ouvrir le bassin.',q:'jambes au mur relaxation yoga'},
- {id:'filaiguille',n:'Fil de l’aiguille',pos:'À quatre pattes.',mv:'Glisse un bras sous ton corps, paume vers le ciel, jusqu’à poser l’épaule et la tempe au sol. Respire, puis change de côté.',err:'Poser tout le poids sur la nuque.',tip:'Recule un peu les fesses vers les talons pour être plus à l’aise.',q:'fil de l aiguille étirement dos yoga'},
- {id:'livreouvert',n:'Livre ouvert',pos:'Couchée sur le côté, genoux pliés l’un sur l’autre, bras tendus devant toi.',mv:'Ouvre le bras du dessus vers l’arrière comme une page qui tourne, en suivant la main du regard. Reviens doucement.',err:'Laisser les genoux se séparer.',tip:'Expire en ouvrant, c’est là que tu gagnes en amplitude.',q:'open book étirement thoracique'},
- {id:'piriforme',n:'Étirement du fessier en 4',pos:'Allongée sur le dos, genoux pliés. Pose la cheville droite sur le genou gauche.',mv:'Ramène doucement la jambe gauche vers toi en tenant derrière la cuisse : ça étire le fessier droit. Change de côté.',err:'Tirer sur la nuque ou forcer.',tip:'Pousse doucement le genou droit vers l’extérieur pour sentir l’étirement plus profond.',q:'étirement piriforme allongé figure 4'},
- {id:'essuie',n:'Essuie-glaces',pos:'Allongée sur le dos, genoux pliés, pieds écartés plus larges que le bassin.',mv:'Laisse tomber les deux genoux d’un côté, puis de l’autre, tranquillement.',err:'Aller trop vite.',tip:'Le mouvement doit rester détendu, comme un balancier.',q:'essuie glace genoux mobilité hanche allongé'},
- {id:'squatprofond',n:'Squat profond soutenu',pos:'Debout, pieds un peu plus écartés que les épaules, mains tenant un meuble stable ou un encadrement de porte.',mv:'Descends doucement les fesses vers le sol en te tenant, reste en bas en respirant, puis remonte.',err:'Lâcher le soutien ou laisser les genoux rentrer.',tip:'Un livre ou un coussin sous les talons rend la position beaucoup plus confortable.',q:'squat profond assisté mobilité hanche'},
- {id:'ischios',n:'Étirement arrière des cuisses',pos:'Allongée sur le dos, une jambe levée, une ceinture ou une écharpe autour du pied.',mv:'Tends doucement la jambe vers le plafond en tenant la ceinture, sans forcer. Change de côté.',err:'Tirer jusqu’à trembler ou décoller les fesses.',tip:'Garde le genou très légèrement fléchi si ça tire trop.',q:'étirement ischio jambiers allongé sangle'}
+ {id:'respdetente',n:'Respiration épaules relâchées',pos:'Allongée sur le dos, genoux pliés, un petit coussin sous la tête si la nuque est tendue, bras posés le long du corps.',mv:'Inspire par le nez en laissant le ventre et les côtes se gonfler. Expire longuement par la bouche en imaginant tes épaules qui fondent dans le sol.',err:'Respirer en haut de la poitrine, épaules qui montent.',tip:'Les trapèzes se relâchent à l’expiration : allonge-la, compte jusqu’à 6.',q:'respiration relâchement trapèzes allongé'},
+ {id:'menton',n:'Rentrés de menton allongée',pos:'Allongée sur le dos, tête posée au sol ou sur un petit coussin, regard vers le plafond.',mv:'Rentre doucement le menton, comme pour faire un double menton : l’arrière de la nuque s’allonge et glisse sur le sol. Tiens 3 s, relâche.',err:'Soulever la tête ou pousser fort. C’est un tout petit mouvement.',tip:'C’est l’exercice de base des kinés pour la nuque : il réveille les muscles profonds qui la tiennent. Si tu ne sens presque rien, c’est normal.',q:'chin tuck allongé exercice cervical kiné'},
+ {id:'enroules',n:'Enroulés d’épaules',pos:'Assise au bord d’une chaise, dos droit, bras relâchés.',mv:'Dessine de grands cercles avec les épaules : en avant, vers le haut, vers l’arrière, puis en bas. Lentement.',err:'Faire bouger la tête avec les épaules.',tip:'Insiste sur la partie « arrière et bas », c’est celle qui ouvre le haut du dos.',q:'cercles épaules arrière mobilité'},
+ {id:'non',n:'Non de la tête allongée',pos:'Allongée sur le dos, tête posée au sol, sans coussin si c’est confortable.',mv:'Tourne lentement la tête à droite, reviens au centre, puis à gauche. La tête roule sur le sol, elle ne se soulève pas.',err:'Aller chercher l’amplitude maximale ou forcer quand ça tire.',tip:'Allongée, la tête ne pèse plus sur la nuque : c’est la façon la plus douce de la remobiliser. Arrête-toi juste avant la gêne.',q:'rotation cervicale allongée douce'},
+ {id:'oui',n:'Petits oui',pos:'Assise, dos droit, regard à l’horizontale, épaules basses.',mv:'Fais un tout petit « oui » avec la tête, comme si tu acquiesçais discrètement. Le mouvement se fait tout en haut de la nuque, juste sous le crâne.',err:'Baisser toute la tête vers la poitrine.',tip:'Imagine que ton nez dessine un petit arc de 2 cm, pas plus.',q:'flexion cervicale haute douce kiné'},
+ {id:'oreille',n:'Oreille vers l’épaule',pos:'Assise, dos droit, une main glissée sous la cuisse du côté opposé pour garder l’épaule basse.',mv:'Laisse l’oreille descendre doucement vers l’épaule. Respire, sens l’étirement sur le côté du cou. Reviens lentement.',err:'Tirer sur la tête avec la main, ou monter l’épaule vers l’oreille.',tip:'Avec une nuque inflammée, on cherche un étirement léger, jamais une douleur. À 3 sur 10, c’est déjà bien.',q:'étirement trapèze supérieur doux assis'},
+ {id:'haussement',n:'Haussements d’épaules',pos:'Assise ou debout, bras relâchés le long du corps.',mv:'Inspire en montant les épaules vers les oreilles, tiens 2 s, puis expire en les laissant tomber d’un coup.',err:'Bloquer la respiration.',tip:'Le relâchement brutal aide les trapèzes à lâcher prise. Fais-le avant de dormir aussi.',q:'haussement épaules relâchement trapèzes'},
+ {id:'serviette',n:'Extension sur serviette roulée',pos:'Allongée sur le dos, genoux pliés, une serviette bien roulée placée en travers sous les omoplates. Tête posée au sol ou sur un petit coussin.',mv:'Monte doucement les bras au-dessus de la tête et respire 4 ou 5 fois. Le haut du dos s’ouvre sur la serviette. Tu peux la décaler un peu plus haut ou plus bas.',err:'Mettre la serviette sous la nuque ou sous le bas du dos.',tip:'C’est la version maison du rouleau des kinés. Si la nuque proteste, garde les mains sur le ventre.',q:'extension thoracique serviette roulée'},
+ {id:'ange',n:'Ange au sol',pos:'Allongée sur le dos, genoux pliés, bras posés en W : coudes pliés au niveau des épaules, dos des mains au sol.',mv:'Fais glisser les bras vers le haut en gardant le contact avec le sol, jusqu’à former un Y, puis redescends en W.',err:'Décoller les mains ou cambrer le bas du dos.',tip:'Ne va pas plus haut que là où les mains restent au sol. L’amplitude viendra avec les semaines.',q:'floor angel exercice dos épaules'},
+ {id:'omoplates',n:'Serrer les omoplates',pos:'Assise ou debout, bras le long du corps, menton légèrement rentré.',mv:'Rapproche les omoplates l’une de l’autre, vers l’arrière et vers le bas, comme pour les glisser dans les poches arrière d’un jean. Tiens 3 s, relâche.',err:'Monter les épaules vers les oreilles.',tip:'C’est l’antidote au dos rond devant l’écran. Tu peux le faire au bureau.',q:'rétraction scapulaire exercice posture'},
+ {id:'pecto',n:'Étirement des pectoraux à la porte',pos:'Debout dans un encadrement de porte, avant-bras posé contre le montant, coude à hauteur d’épaule.',mv:'Fais un petit pas en avant et tourne doucement le buste à l’opposé du bras, jusqu’à sentir l’étirement devant l’épaule. Respire.',err:'Cambrer le bas du dos ou forcer sur l’épaule.',tip:'Des pectoraux raides tirent les épaules en avant et chargent la nuque : les étirer la soulage aussi.',q:'étirement pectoraux encadrement de porte'},
+ {id:'rotassise',n:'Rotation assise',pos:'Assise au bord d’une chaise, pieds bien à plat, bras croisés sur la poitrine.',mv:'Tourne le buste d’un côté en expirant, la tête suit le buste. Reviens au centre et change de côté.',err:'Tourner seulement la tête, ou faire bouger le bassin.',tip:'Grandis-toi avant de tourner : le mouvement se fait entre les omoplates.',q:'rotation thoracique assise bras croisés'},
+ {id:'balle',n:'Balle de tennis haut du dos',pos:'Debout, dos contre un mur, une balle de tennis entre l’omoplate et la colonne.',mv:'Plie légèrement les genoux pour faire rouler la balle de haut en bas, puis arrête-toi sur un point tendu et respire 3 fois.',err:'Mettre la balle sur la colonne ou sur la nuque. Uniquement sur les muscles du haut du dos.',tip:'Plus tu t’éloignes du mur, moins ça appuie. Commence tout doucement.',q:'auto massage balle tennis haut du dos mur'},
+ {id:'filaiguille',n:'Fil de l’aiguille',pos:'À quatre pattes.',mv:'Glisse un bras sous ton corps, paume vers le ciel, jusqu’à poser l’épaule et la tempe au sol. Respire, puis change de côté.',err:'Poser tout le poids sur la nuque.',tip:'Mets un coussin sous la tête si la nuque n’aime pas appuyer au sol.',q:'fil de l aiguille étirement dos yoga'},
+ {id:'livreouvert',n:'Livre ouvert',pos:'Couchée sur le côté, genoux pliés l’un sur l’autre, un coussin sous la tête, bras tendus devant toi.',mv:'Ouvre le bras du dessus vers l’arrière comme une page qui tourne, en suivant la main du regard. Reviens doucement.',err:'Laisser les genoux se séparer, ou forcer la tête à tourner.',tip:'Expire en ouvrant. Le coussin sous la tête évite de tordre la nuque.',q:'open book étirement thoracique'}
 ];
 MOBGUIDE.forEach(g=>{g.f=MF[g.id]||''});
-const RULES=[['Respiration papillon','resppap'],['Bascules du bassin','bascule'],['Genoux-poitrine','genouxpoitrine'],['Cercles de hanche','rotq'],['90/90','h9090'],['Fente basse','fentebasse'],['Hula hoop','hula'],['Bébé heureux','happybaby'],['Jambes au mur','jambesmur'],['Fil de l','filaiguille'],['Livre ouvert','livreouvert'],['fessier en 4','piriforme'],['Essuie-glaces','essuie'],['Squat profond','squatprofond'],['arrière des cuisses','ischios'],['coudes et genoux','planchegenoux'],['Fentes','fente'],['touches','touches'],['latéral','lateral'],['espiration','resp'],['transverse','transverse'],['Pont','pont'],['Dead bug','deadbug'],['lanche','planche'],['Chat','chat'],['Bird dog','birddog'],['Squat','squat'],['Mountain','mountain'],['enfant','enfant'],['Papillon','papillon'],['Torsion','torsion']];
+const RULES=[['Respiration épaules','respdetente'],['Rentrés de menton','menton'],['Enroulés d','enroules'],['Non de la tête','non'],['Petits oui','oui'],['Oreille vers','oreille'],['Haussements','haussement'],['serviette','serviette'],['Ange au sol','ange'],['omoplates','omoplates'],['pectoraux','pecto'],['Rotation assise','rotassise'],['Balle de tennis','balle'],['Respiration papillon','resppap'],['Bascules du bassin','bascule'],['Genoux-poitrine','genouxpoitrine'],['Cercles de hanche','rotq'],['90/90','h9090'],['Fente basse','fentebasse'],['Hula hoop','hula'],['Bébé heureux','happybaby'],['Jambes au mur','jambesmur'],['Fil de l','filaiguille'],['Livre ouvert','livreouvert'],['fessier en 4','piriforme'],['Essuie-glaces','essuie'],['Squat profond','squatprofond'],['arrière des cuisses','ischios'],['coudes et genoux','planchegenoux'],['Fentes','fente'],['touches','touches'],['latéral','lateral'],['espiration','resp'],['transverse','transverse'],['Pont','pont'],['Dead bug','deadbug'],['lanche','planche'],['Chat','chat'],['Bird dog','birddog'],['Squat','squat'],['Mountain','mountain'],['enfant','enfant'],['Papillon','papillon'],['Torsion','torsion']];
 function guideFor(name){const r=RULES.find(r=>name.indexOf(r[0])>-1);return r?r[1]:''}
 function fiche(g){return '<details class="exo" id="g-'+g.id+'"><summary>'+g.n+'</summary><div class="body">'+g.f+'<p><b>Position :</b> '+g.pos+'</p><p><b>Le mouvement :</b> '+g.mv+'</p><p><b>À éviter :</b> '+g.err+'</p><p><b>Pour te corriger :</b> '+g.tip+'</p><a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(g.q)+'" target="_blank" rel="noopener">▶ Voir des vidéos de démonstration</a></div></details>'}
 function renderGuide(){document.getElementById('exList').innerHTML='<h3 class="exgrp">Renforcement</h3>'+GUIDE.map(fiche).join('')+'<h3 class="exgrp">Mobilité</h3>'+MOBGUIDE.map(fiche).join('')}
@@ -777,33 +790,33 @@ $('tmX').addEventListener('click',closeTm);
 
 /* ===== Routine mobilité, mode guidé ===== */
 const SOCLE=[
-  ['Respiration papillon','Plantes de pieds collées, genoux sur des coussins. Inspire, le ventre gonfle. Expire, tout se relâche.','2 min'],
-  ['Bascules du bassin','Allongée, genoux pliés : le bas du dos se plaque au sol, puis se creuse un peu. Tout doux.','10 fois'],
-  ['Genoux-poitrine bercés','Genoux contre la poitrine, berce-toi de droite à gauche.','1 min'],
+  ['Respiration épaules relâchées','Allongée, genoux pliés. Inspire par le nez, expire longuement en laissant les épaules s’enfoncer dans le sol.','2 min'],
+  ['Rentrés de menton allongée','Tête posée au sol, rentre doucement le menton comme pour faire un double menton, tiens 3 s, relâche.','8 fois'],
+  ['Enroulés d’épaules','Assise, dessine de grands cercles avec les épaules, vers l’arrière. La tête ne bouge pas.','10 fois'],
 ];
 const THEMES=[
- {n:'Hanches',e:'🦋',ex:[
-  ['Cercles de hanche à quatre pattes','Lève un genou et dessine de grands cercles lents.','8 par côté'],
-  ['Bascules 90/90','Assise, les deux genoux basculent d’un côté à l’autre.','10 fois'],
-  ['Fente basse','Genou au sol sur un coussin, avance doucement le bassin.','30 s par côté'],
-  ['Hula hoop','Debout, mains sur les hanches : de grands cercles avec le bassin.','10 fois']]},
- {n:'Ouverture du bassin',e:'🌸',ex:[
-  ['Bébé heureux','Sur le dos, attrape tes pieds et berce-toi.','1 min'],
-  ['Pont fessier lent','Monte et descends le bassin, vertèbre par vertèbre.','8 fois'],
-  ['Posture de l’enfant','Genoux écartés, front sur un coussin, respire dans le dos.','2 min'],
-  ['Jambes au mur','Fesses contre le mur, jambes en l’air, on ne bouge plus.','3 min']]},
- {n:'Dos et bassin',e:'🌊',ex:[
-  ['Chat-vache','À quatre pattes : enroule le dos, puis creuse-le.','1 min'],
-  ['Fil de l’aiguille','Glisse un bras sous ton corps, épaule au sol.','30 s par côté'],
-  ['Torsion douce','Genoux qui tombent d’un côté, tête de l’autre.','1 min par côté'],
-  ['Livre ouvert','Couchée sur le côté, ouvre le bras comme une page.','8 par côté']]},
- {n:'Fessiers et jambes',e:'🌿',ex:[
-  ['Étirement du fessier en 4','Cheville sur le genou opposé, ramène doucement.','30 s par côté'],
-  ['Essuie-glaces','Genoux pliés qui tombent d’un côté puis de l’autre.','10 fois'],
-  ['Squat profond soutenu','Tiens-toi à un meuble, descends et respire en bas.','30 s'],
-  ['Étirement arrière des cuisses','Une écharpe autour du pied, jambe vers le plafond.','30 s par côté']]}
+ {n:'Nuque en douceur',e:'🦢',ex:[
+  ['Non de la tête allongée','Tête posée au sol, tourne-la lentement à droite puis à gauche, sans forcer.','8 par côté'],
+  ['Petits oui','Assise, dos droit : fais un tout petit « oui » avec la tête, comme si tu acquiesçais discrètement.','10 fois'],
+  ['Oreille vers l’épaule','Assise, laisse l’oreille descendre vers l’épaule, l’autre épaule reste basse. Ne tire pas avec la main.','20 s par côté'],
+  ['Haussements d’épaules','Monte les épaules vers les oreilles en inspirant, laisse-les tomber d’un coup en expirant.','10 fois']]},
+ {n:'Haut du dos',e:'🌊',ex:[
+  ['Chat-vache','À quatre pattes : enroule le dos, puis creuse-le doucement. La tête suit sans forcer.','1 min'],
+  ['Fil de l’aiguille','Glisse un bras sous ton corps, épaule au sol, tête posée.','30 s par côté'],
+  ['Livre ouvert','Couchée sur le côté, ouvre le bras comme une page, la tête suit la main.','8 par côté'],
+  ['Extension sur serviette roulée','Allongée, une serviette roulée sous les omoplates, bras au-dessus de la tête, respire.','1 min']]},
+ {n:'Épaules et posture',e:'🌿',ex:[
+  ['Ange au sol','Allongée, bras en W au sol, fais-les glisser vers le haut en Y puis redescends.','8 fois'],
+  ['Serrer les omoplates','Assise ou debout, rapproche les omoplates vers l’arrière et le bas, tiens 3 s.','10 fois'],
+  ['Étirement des pectoraux à la porte','Avant-bras contre l’encadrement de porte, avance doucement le buste.','30 s par côté'],
+  ['Rotation assise','Assise, bras croisés sur la poitrine, tourne le buste d’un côté puis de l’autre, bassin immobile.','8 par côté']]},
+ {n:'Relâchement',e:'🌸',ex:[
+  ['Posture de l’enfant bras devant','Genoux écartés, front sur un coussin, bras allongés devant. Respire dans le haut du dos.','1 min'],
+  ['Balle de tennis haut du dos','Dos contre un mur, une balle entre les omoplates (jamais sur la nuque), roule doucement.','1 min'],
+  ['Torsion douce','Allongée, genoux qui tombent d’un côté, tête tournée de l’autre, seulement si la nuque est d’accord.','1 min par côté'],
+  ['Respiration épaules relâchées','On finit comme on a commencé : épaules lourdes, souffle long.','2 min']]}
 ];
-const REP_TEMPO=4, NEXT_WAIT=8;
+const REP_TEMPO=5, NEXT_WAIT=8;
 let mobT=Math.floor(Date.now()/86400000)%THEMES.length;
 function figFor(name){const id=guideFor(name);return MF[id]||((GUIDE.find(g=>g.id===id)||{}).f)||''}
 function exSecs(e){const c=parseDose(e[2]);if(!c)return 30;const k=c.side?2:1;return c.type==='time'?c.sec*k:c.type==='reps'?c.n*REP_TEMPO*k:60}
@@ -818,7 +831,7 @@ function renderMob(){
   h+='<div class="thumbs">'+list.map((e,i)=>'<button class="thumb" data-g="'+guideFor(e[0])+'"><span class="n">'+(i+1)+'</span>'+figFor(e[0])+'<b>'+esc(e[0])+'</b><small>'+esc(e[2])+'</small></button>').join('')+'</div>';
   h+='<button class="cta big" id="mobGo">▶ C’est parti</button>';
   h+='<div class="mobrow"><button class="chg" id="mobChg">🎲 Changer de thème</button><span class="chip">+10 XP</span></div>';
-  h+='<p class="mobnote">L’appli t’enchaîne tout : un exercice à la fois, avec le chrono et la voix. Ça doit rester agréable : on relâche, on ne force pas. Si ça tire fort ou que ça fait mal, on lâche.</p>';
+  h+='<p class="mobnote">L’appli t’enchaîne tout : un exercice à la fois, avec le chrono et la voix. Ta nuque est inflammée : mouvements lents, petite amplitude, toujours en dessous de la douleur. Si ça pince, si ça bloque ou si ça descend dans le bras, on arrête et on passe au suivant.</p>';
   box.innerHTML=h;
   document.getElementById('mobChg').onclick=()=>{mobT=(mobT+1)%THEMES.length;renderMob()};
   document.getElementById('mobGo').onclick=startGuided;
