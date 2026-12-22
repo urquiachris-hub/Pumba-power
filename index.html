@@ -228,6 +228,7 @@ nav button[aria-current="page"]{color:var(--plum);background:var(--soft);font-we
 #surprise.on{display:flex;animation:spIn .6s ease}
 #surprise .spc{position:relative;z-index:2;background:none;border:0;box-shadow:none;text-align:center;padding:28px 24px;max-width:340px}
 #surprise .spb{font-size:2.6rem;line-height:1.15;font-weight:800;color:#fff;text-shadow:0 3px 12px rgba(180,30,80,.45);margin:0 0 18px}
+#surprise .spm{font-size:1.25rem;line-height:1.35;color:#fff;font-weight:600;margin:0 0 14px}
 #surprise .sps{font-size:1.4rem;color:#fff;font-weight:700;margin-top:10px}
 #surprise .spt{margin-top:34px;font-size:.9rem;color:#fff;opacity:.85}
 #surprise .sph{position:absolute;bottom:-40px;font-size:28px;animation:spUp linear infinite;z-index:1;opacity:.9}
@@ -969,20 +970,20 @@ document.getElementById('reset').addEventListener('click',()=>{if(confirm('Effac
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
 renderAll();
 </script>
-<div id="surprise" role="dialog" aria-label="Petit message"><div class="spc"><div class="spe">💌</div><p class="spb">Bonne journée ma chérie,<br>il me tarde vendredi</p><div class="sps">Ton Timon ❤️</div><div class="spt">Touche l’écran pour continuer</div></div></div>
+<div id="surprise" role="dialog" aria-label="Petit message"><div class="spc"><div class="spe">☀️</div><p class="spb">Bonjour ma beauté</p><p class="spm">Ta nouvelle routine mobilité pour la nuque et le haut du dos est prête.</p><div class="sps">Ton Timon ❤️</div><div class="spt">Touche l’écran pour la découvrir</div></div></div>
 <script>
 (function(){
-  var K='pumba-surprise-2026-12-16';
+  var K='pumba-surprise-2026-12-23';
   var d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   var force=location.hash==='#surprise';
   var seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
-  if(!force&&(seen||t<'2026-12-16'||t>'2026-12-17'))return;
+  if(!force&&(seen||t<'2026-12-23'||t>'2026-12-24'))return;
   var el=document.getElementById('surprise');
   var e=['❤️','💕','💗','🐷','✨','💖'];
   for(var i=0;i<22;i++){var h=document.createElement('span');h.className='sph';h.textContent=e[i%e.length];h.style.left=(Math.random()*96)+'%';h.style.fontSize=(18+Math.random()*22)+'px';h.style.animationDuration=(5+Math.random()*5)+'s';h.style.animationDelay=(-Math.random()*8)+'s';el.appendChild(h)}
   el.classList.add('on');
   try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
-  el.addEventListener('click',function(){el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(function(){el.remove()},500);if(!force){try{localStorage.setItem(K,'1')}catch(e){}}});
+  el.addEventListener('click',function(){el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(function(){el.remove()},500);try{document.querySelector('nav button[data-t="mob"]').click()}catch(e){}if(!force){try{localStorage.setItem(K,'1')}catch(e){}}});
 })();
 </script>
 </body>
